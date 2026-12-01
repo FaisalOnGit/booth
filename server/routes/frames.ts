@@ -16,7 +16,11 @@ export function createFramesRouter(repo: FrameRepository): Router {
   router.get('/', (req: Request, res: Response) => {
     const includeInactive =
       parseIncludeInactive(req.query.includeInactive) || parseIncludeInactive(req.query.all);
-    const frames = repo.listFrames({ includeInactive });
+    const category =
+      typeof req.query.category === 'string' && req.query.category.trim().length > 0
+        ? req.query.category.trim().toLowerCase()
+        : 'all';
+    const frames = repo.listFrames({ includeInactive, category });
     res.json({ frames });
   });
 

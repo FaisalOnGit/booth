@@ -34,6 +34,7 @@ import {
 import { BrutalButton } from '../components/ui/BrutalButton';
 import { BrutalCard } from '../components/ui/BrutalCard';
 import { CameraLogoIcon, HeaderChecker, SparkleStar } from '../components/ui/Sticker';
+import { PRESET_CATEGORIES } from '../data/frames';
 import { useBoothStore } from '../store/boothStore';
 import type { FrameInput, FrameTemplate } from '../types/booth';
 import { processCustomFrameImage } from '../utils/chromaKey';
@@ -43,6 +44,7 @@ function createBlankForm(sortOrder: number): FrameFormState {
     id: '',
     name: '',
     subtitle: '',
+    category: 'classic',
     photoCount: 3,
     imageUrl: '',
     sourceImageUrl: '',
@@ -61,6 +63,7 @@ function frameToForm(frame: FrameTemplate): FrameFormState {
     id: frame.id,
     name: frame.name,
     subtitle: frame.subtitle,
+    category: frame.category || 'classic',
     photoCount: frame.photoCount,
     imageUrl: frame.imageUrl ?? '',
     sourceImageUrl: frame.sourceImageUrl ?? '',
@@ -79,6 +82,7 @@ function formsEqual(a: FrameFormState, b: FrameFormState): boolean {
     a.id === b.id &&
     a.name === b.name &&
     a.subtitle === b.subtitle &&
+    a.category === b.category &&
     a.photoCount === b.photoCount &&
     a.imageUrl === b.imageUrl &&
     a.sourceImageUrl === b.sourceImageUrl &&
@@ -104,7 +108,7 @@ export const ManageFrames: React.FC = () => {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [shotFilter, setShotFilter] = useState<'all' | number>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'hidden'>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
@@ -232,28 +236,33 @@ export const ManageFrames: React.FC = () => {
     setHealth(res);
   }, []);
 
-  const availableShotCounts = useMemo(
-    () => Array.from(new Set(allFrames.map((f) => f.photoCount))).sort((a, b) => a - b),
-    [allFrames]
-  );
+  const availableCategories = useMemo(() => {
+    const present = Array.from(
+      new Set(allFrames.map((f) => (f.category || 'classic').toLowerCase()))
+    );
+    const ordered = PRESET_CATEGORIES.filter((c) => present.includes(c));
+    const extras = present.filter((c) => !PRESET_CATEGORIES.includes(c)).sort();
+    return [...ordered, ...extras];
+  }, [allFrames]);
 
   const filteredFrames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return allFrames.filter((f) => {
       const isActive = f.isActive !== false;
+      const cat = (f.category || 'classic').toLowerCase();
       if (statusFilter === 'active' && !isActive) return false;
       if (statusFilter === 'hidden' && isActive) return false;
-      if (shotFilter !== 'all' && f.photoCount !== shotFilter) return false;
+      if (categoryFilter !== 'all' && cat !== categoryFilter) return false;
       if (q) {
-        const haystack = `${f.name} ${f.id} ${f.subtitle}`.toLowerCase();
+        const haystack = `${f.name} ${f.id} ${f.subtitle} ${cat}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;
     });
-  }, [allFrames, searchQuery, shotFilter, statusFilter]);
+  }, [allFrames, categoryFilter, searchQuery, statusFilter]);
 
   const canReorder =
-    statusFilter === 'all' && shotFilter === 'all' && searchQuery.trim().length === 0;
+    statusFilter === 'all' && categoryFilter === 'all' && searchQuery.trim().length === 0;
 
   const stats = useMemo(() => {
     const total = allFrames.length;
@@ -276,6 +285,7 @@ export const ManageFrames: React.FC = () => {
       id: inspectorMode === 'edit' && selectedId ? selectedId : 'preview',
       name: form.name.trim() || 'Preview Frame',
       subtitle: form.subtitle.trim() || `${form.photoCount} SHOTS`,
+      category: form.category.trim() || 'classic',
       photoCount: Math.min(8, Math.max(1, Number(form.photoCount) || 1)),
       imageUrl: pendingOverlayDataUrl ?? form.imageUrl,
       sourceImageUrl: form.sourceImageUrl,
@@ -336,7 +346,8 @@ export const ManageFrames: React.FC = () => {
   const handleLoadSampleImage = async (
     sampleUrl: string,
     sampleName: string,
-    sampleSubtitle: string
+    sampleSubtitle: string,
+    sampleCategory: string
   ) => {
     setProcessingImage(true);
     setErrorMsg(null);
@@ -354,6 +365,7 @@ export const ManageFrames: React.FC = () => {
         ...prev,
         name: sampleName,
         subtitle: sampleSubtitle,
+        category: sampleCategory,
         sourceImageUrl: sampleUrl,
         chromaEnabled: true,
         chromaTolerance: 45,
@@ -448,6 +460,7 @@ export const ManageFrames: React.FC = () => {
       const payload: FrameInput = {
         name: trimmedName,
         subtitle: form.subtitle.trim(),
+        category: form.category.trim().toLowerCase() || 'classic',
         photoCount: Math.min(8, Math.max(1, Math.round(Number(form.photoCount) || 1))),
         imageUrl: nextImageUrl,
         sourceImageUrl: nextSourceImageUrl,
@@ -791,31 +804,37 @@ export const ManageFrames: React.FC = () => {
                 </div>
               </div>
 
-              {/* Shot Filter Chips */}
+              {/* Category Filter Chips */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                 <button
                   type="button"
-                  onClick={() => setShotFilter('all')}
+                  onClick={() => setCategoryFilter('all')}
                   className={`px-3 py-1 rounded-xl border-[2px] border-[#252936] font-mono-meta text-[10px] font-bold uppercase whitespace-nowrap cursor-pointer ${
-                    shotFilter === 'all'
+                    categoryFilter === 'all'
                       ? 'bg-[#F05A9D] shadow-[2px_2px_0px_#252936]'
                       : 'bg-[#F7F0E8] hover:bg-white'
                   }`}
                 >
                   ALL ({allFrames.length})
                 </button>
-                {availableShotCounts.map((count) => (
+                {availableCategories.map((cat) => (
                   <button
-                    key={count}
+                    key={cat}
                     type="button"
-                    onClick={() => setShotFilter(count)}
+                    onClick={() => setCategoryFilter(cat)}
                     className={`px-3 py-1 rounded-xl border-[2px] border-[#252936] font-mono-meta text-[10px] font-bold uppercase whitespace-nowrap cursor-pointer ${
-                      shotFilter === count
+                      categoryFilter === cat
                         ? 'bg-[#F05A9D] shadow-[2px_2px_0px_#252936]'
                         : 'bg-[#F7F0E8] hover:bg-white'
                     }`}
                   >
-                    {count} FOTO ({allFrames.filter((f) => f.photoCount === count).length})
+                    {cat} (
+                    {
+                      allFrames.filter(
+                        (f) => (f.category || 'classic').toLowerCase() === cat
+                      ).length
+                    }
+                    )
                   </button>
                 ))}
               </div>
@@ -839,13 +858,13 @@ export const ManageFrames: React.FC = () => {
                   TIDAK ADA FRAME YANG COCOK
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {(searchQuery || shotFilter !== 'all' || statusFilter !== 'all') && (
+                  {(searchQuery || categoryFilter !== 'all' || statusFilter !== 'all') && (
                     <BrutalButton
                       variant="cream"
                       size="sm"
                       onClick={() => {
                         setSearchQuery('');
-                        setShotFilter('all');
+                        setCategoryFilter('all');
                         setStatusFilter('all');
                       }}
                     >
@@ -913,6 +932,9 @@ export const ManageFrames: React.FC = () => {
                           </p>
 
                           <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                            <span className="px-1.5 py-0.5 rounded bg-[#9B5DE5] text-[#FBF7F2] border-[1.5px] border-[#252936] font-mono-meta text-[9px] font-bold uppercase">
+                              {frame.category}
+                            </span>
                             <span className="px-1.5 py-0.5 rounded bg-[#F8C94A] border-[1.5px] border-[#252936] font-mono-meta text-[9px] font-bold">
                               {frame.photoCount} FOTO
                             </span>
@@ -983,6 +1005,7 @@ export const ManageFrames: React.FC = () => {
                       <tr className="bg-[#F8C94A] border-b-[2.5px] border-[#252936] font-mono-meta text-[10px] font-bold uppercase">
                         <th className="py-2.5 px-3">#</th>
                         <th className="py-2.5 px-3">NAMA FRAME</th>
+                        <th className="py-2.5 px-3">KATEGORI</th>
                         <th className="py-2.5 px-3">SUBTITLE</th>
                         <th className="py-2.5 px-3">JUMLAH FOTO</th>
                         <th className="py-2.5 px-3">STATUS</th>
@@ -1023,6 +1046,11 @@ export const ManageFrames: React.FC = () => {
                                   </div>
                                 </div>
                               </div>
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <span className="px-2 py-0.5 rounded bg-[#9B5DE5] text-[#FBF7F2] border-[1.5px] border-[#252936] font-mono-meta text-[9px] font-bold uppercase">
+                                {frame.category}
+                              </span>
                             </td>
                             <td className="py-2.5 px-3 font-mono-meta text-[10px] uppercase">
                               {frame.subtitle}

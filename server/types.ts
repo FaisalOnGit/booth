@@ -11,6 +11,7 @@ export interface FrameRecord {
   id: string;
   name: string;
   subtitle: string;
+  category: string;
   photoCount: number;
   imageUrl: string;
   sourceImageUrl: string;
@@ -29,6 +30,7 @@ export interface CreateFramePayload {
   id?: string;
   name: string;
   subtitle?: string;
+  category?: string;
   photoCount: number;
   imageUrl: string;
   sourceImageUrl?: string;

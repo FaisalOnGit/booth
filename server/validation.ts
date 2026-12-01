@@ -22,6 +22,25 @@ function parseName(value: unknown): string {
   return value.trim();
 }
 
+function parseCategory(value: unknown, fallbackDefault?: string): string | undefined {
+  if (value === undefined || value === null) {
+    return fallbackDefault;
+  }
+  if (typeof value !== 'string') {
+    throw new ValidationError('category must be a string.');
+  }
+  const normalized = value.trim().toLowerCase().replace(/\s+/g, '-');
+  if (normalized.length === 0) {
+    return fallbackDefault ?? 'classic';
+  }
+  if (normalized.length > 30 || !/^[a-z0-9][a-z0-9-]*$/.test(normalized)) {
+    throw new ValidationError(
+      'category must contain only letters, numbers, and hyphens (max 30 chars).'
+    );
+  }
+  return normalized;
+}
+
 function parsePhotoCount(value: unknown): number {
   const num = typeof value === 'number' ? value : Number(value);
   if (!Number.isInteger(num) || num < 1 || num > 8) {
@@ -165,6 +184,7 @@ export function validateCreateFramePayload(body: unknown): CreateFramePayload {
     id: parseOptionalId(body.id),
     name: parseName(body.name),
     subtitle: parseOptionalText(body.subtitle, 'subtitle', 60),
+    category: parseCategory(body.category, 'classic'),
     photoCount: parsePhotoCount(body.photoCount),
     imageUrl: parseImageUrl(body.imageUrl, 'imageUrl', true)!,
     sourceImageUrl: parseImageUrl(body.sourceImageUrl, 'sourceImageUrl', false),
@@ -187,6 +207,7 @@ export function validateUpdateFramePayload(body: unknown): UpdateFramePayload {
 
   if (body.name !== undefined) patch.name = parseName(body.name);
   if (body.subtitle !== undefined) patch.subtitle = parseOptionalText(body.subtitle, 'subtitle', 60);
+  if (body.category !== undefined) patch.category = parseCategory(body.category);
   if (body.photoCount !== undefined) patch.photoCount = parsePhotoCount(body.photoCount);
   if (body.imageUrl !== undefined) patch.imageUrl = parseImageUrl(body.imageUrl, 'imageUrl', true);
   if (body.sourceImageUrl !== undefined) {

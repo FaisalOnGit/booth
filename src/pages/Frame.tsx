@@ -10,6 +10,7 @@ import {
   RetroCameraIllustration,
   SparkleStar,
 } from '../components/ui/Sticker';
+import { PRESET_CATEGORIES } from '../data/frames';
 import { useBoothStore } from '../store/boothStore';
 
 const ITEMS_PER_PAGE = 6;
@@ -25,22 +26,26 @@ export const Frame: React.FC = () => {
     loadFrames,
   } = useBoothStore();
 
-  const [shotFilter, setShotFilter] = useState<'all' | number>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [pageIndex, setPageIndex] = useState(0);
 
   useEffect(() => {
     void loadFrames(true);
   }, [loadFrames]);
 
-  const shotCounts = useMemo(() => {
-    const unique = Array.from(new Set(frames.map((f) => f.photoCount))).sort((a, b) => a - b);
-    return unique;
+  const categories = useMemo(() => {
+    const present = Array.from(
+      new Set(frames.map((f) => (f.category || 'classic').toLowerCase()))
+    );
+    const ordered = PRESET_CATEGORIES.filter((c) => present.includes(c));
+    const extras = present.filter((c) => !PRESET_CATEGORIES.includes(c)).sort();
+    return ['all', ...ordered, ...extras];
   }, [frames]);
 
   const filteredFrames = useMemo(() => {
-    if (shotFilter === 'all') return frames;
-    return frames.filter((f) => f.photoCount === shotFilter);
-  }, [frames, shotFilter]);
+    if (categoryFilter === 'all') return frames;
+    return frames.filter((f) => (f.category || 'classic').toLowerCase() === categoryFilter);
+  }, [frames, categoryFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredFrames.length / ITEMS_PER_PAGE));
   const safePage = Math.min(pageIndex, totalPages - 1);
@@ -50,8 +55,8 @@ export const Frame: React.FC = () => {
     return filteredFrames.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredFrames, safePage]);
 
-  const handleFilterChange = (nextFilter: 'all' | number) => {
-    setShotFilter(nextFilter);
+  const handleFilterChange = (nextCategory: string) => {
+    setCategoryFilter(nextCategory);
     setPageIndex(0);
   };
 
@@ -108,7 +113,7 @@ export const Frame: React.FC = () => {
         </div>
       </section>
 
-      {/* Shot Filter Bar + Dashboard Button */}
+      {/* Category Filter Bar + Dashboard Button */}
       <section className="relative z-10">
         <div className="flex items-end justify-between mb-1">
           <svg
@@ -145,40 +150,28 @@ export const Frame: React.FC = () => {
 
         <div
           role="tablist"
-          aria-label="Filter jumlah foto"
+          aria-label="Filter kategori frame"
           className="flex items-center bg-[#FBF7F2] brutal-border brutal-shadow-sm rounded-2xl p-1 overflow-x-auto no-scrollbar"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={shotFilter === 'all'}
-            onClick={() => handleFilterChange('all')}
-            className={`px-3.5 py-1.5 rounded-xl font-sans-bold font-bold text-xs tracking-wide uppercase whitespace-nowrap transition-all cursor-pointer ${
-              shotFilter === 'all'
-                ? 'bg-[#F05A9D] text-[#252936] border-[2px] border-[#252936] shadow-[2px_2px_0px_#252936]'
-                : 'text-[#252936] hover:bg-[#F7F0E8]'
-            }`}
-          >
-            ALL ({frames.length})
-          </button>
-
-          {shotCounts.map((count) => {
-            const active = shotFilter === count;
+          {categories.map((cat, idx) => {
+            const active = categoryFilter === cat;
             return (
-              <React.Fragment key={count}>
-                {!active && <span className="h-4 w-[1.5px] bg-[#252936]/35 shrink-0 mx-0.5" />}
+              <React.Fragment key={cat}>
+                {idx > 0 && !active && (
+                  <span className="h-4 w-[1.5px] bg-[#252936]/35 shrink-0 mx-0.5" />
+                )}
                 <button
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => handleFilterChange(count)}
+                  onClick={() => handleFilterChange(cat)}
                   className={`px-3.5 py-1.5 rounded-xl font-sans-bold font-bold text-xs tracking-wide uppercase whitespace-nowrap transition-all cursor-pointer ${
                     active
                       ? 'bg-[#F05A9D] text-[#252936] border-[2px] border-[#252936] shadow-[2px_2px_0px_#252936]'
                       : 'text-[#252936] hover:bg-[#F7F0E8]'
                   }`}
                 >
-                  {count} SHOTS
+                  {cat === 'all' ? `ALL (${frames.length})` : cat}
                 </button>
               </React.Fragment>
             );
@@ -212,11 +205,11 @@ export const Frame: React.FC = () => {
         ) : (
           <BrutalCard shadowSize="md" className="p-5 text-center flex flex-col items-center gap-3">
             <p className="font-display text-sm uppercase text-[#252936]">
-              {framesLoading ? 'LOADING FRAMES...' : 'BELUM ADA FRAME AKTIF'}
+              {framesLoading ? 'LOADING FRAMES...' : 'BELUM ADA FRAME DI KATEGORI INI'}
             </p>
             {!framesLoading && (
               <div className="flex flex-wrap items-center justify-center gap-2">
-                {shotFilter !== 'all' && (
+                {categoryFilter !== 'all' && (
                   <BrutalButton
                     variant="cream"
                     size="sm"
@@ -242,7 +235,7 @@ export const Frame: React.FC = () => {
           <div className="font-mono-meta text-[11px] font-semibold text-[#252936] uppercase truncate">
             {selectedFrame ? (
               <span>
-                ★ {selectedFrame.name} • {selectedFrame.subtitle}
+                ★ {selectedFrame.name} • {selectedFrame.category} • {selectedFrame.subtitle}
               </span>
             ) : (
               <span>SELECT A FRAME TO CONTINUE</span>

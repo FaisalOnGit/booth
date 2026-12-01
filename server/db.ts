@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_SEED_FRAMES } from './seed.ts';
-import { openSqlite, type SqliteConnection } from './sqlite.ts';
+import { openSqlite, type SqliteConnection, type SqlParam } from './sqlite.ts';
 import type {
   CreateFramePayload,
   FrameRecord,
@@ -17,7 +17,7 @@ export interface FrameBinaryAsset {
 export interface FrameRepository {
   dbPath: string;
   uploadsDir: string;
-  listFrames(options?: { includeInactive?: boolean }): FrameRecord[];
+  listFrames(options?: { includeInactive?: boolean; category?: string }): FrameRecord[];
   getFrameById(id: string): FrameRecord | undefined;
   getFrameBinary(id: string, kind: 'image' | 'source'): FrameBinaryAsset | undefined;
   createFrame(
@@ -44,7 +44,7 @@ export class FrameConflictError extends Error {
 }
 
 const FRAME_METADATA_COLUMNS = `
-  id, name, subtitle, photo_count,
+  id, name, subtitle, category, photo_count,
   image_url, source_image_url, chroma_enabled, chroma_tolerance,
   slots_json, image_width, image_height,
   is_active, sort_order, created_at, updated_at,
@@ -88,6 +88,7 @@ function mapRowToFrame(row: Record<string, unknown>): FrameRecord {
     id,
     name: String(row.name),
     subtitle: String(row.subtitle),
+    category: String(row.category || 'classic'),
     photoCount: Number(row.photo_count),
     imageUrl,
     sourceImageUrl,
@@ -133,6 +134,7 @@ const CREATE_FRAMES_TABLE_SQL = `
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     subtitle TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'classic',
     photo_count INTEGER NOT NULL CHECK (photo_count BETWEEN 1 AND 8),
     image_url TEXT NOT NULL DEFAULT '',
     source_image_url TEXT NOT NULL DEFAULT '',
@@ -152,93 +154,107 @@ const CREATE_FRAMES_TABLE_SQL = `
   );
 `;
 
-function migrateToUploadOnlySchema(conn: SqliteConnection): void {
+function migrateSchema(conn: SqliteConnection): void {
   const columns = conn.prepare(`PRAGMA table_info(frames)`).all();
   if (columns.length === 0) return;
 
   const colNames = new Set(columns.map((c) => String(c.name)));
-  const hasLegacyColumns =
-    colNames.has('category') ||
+  const hasLegacyProceduralColumns =
     colNames.has('variant') ||
     colNames.has('background') ||
     colNames.has('accent') ||
     colNames.has('aspect_ratio') ||
     colNames.has('footer_text');
 
-  if (!hasLegacyColumns) return;
+  if (hasLegacyProceduralColumns) {
+    const hasImageBlob = colNames.has('image_blob');
+    const hasSourceBlob = colNames.has('source_blob');
+    const hasImageUrl = colNames.has('image_url');
+    const hasSourceUrl = colNames.has('source_image_url');
+    const hasCategory = colNames.has('category');
+    const hasChromaEnabled = colNames.has('chroma_enabled');
+    const hasChromaTol = colNames.has('chroma_tolerance');
+    const hasSlotsJson = colNames.has('slots_json');
+    const hasImgW = colNames.has('image_width');
+    const hasImgH = colNames.has('image_height');
 
-  const hasImageBlob = colNames.has('image_blob');
-  const hasSourceBlob = colNames.has('source_blob');
-  const hasImageUrl = colNames.has('image_url');
-  const hasSourceUrl = colNames.has('source_image_url');
-  const hasChromaEnabled = colNames.has('chroma_enabled');
-  const hasChromaTol = colNames.has('chroma_tolerance');
-  const hasSlotsJson = colNames.has('slots_json');
-  const hasImgW = colNames.has('image_width');
-  const hasImgH = colNames.has('image_height');
+    runInTransaction(conn, () => {
+      conn.exec(`
+        CREATE TABLE frames_v2 (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          subtitle TEXT NOT NULL,
+          category TEXT NOT NULL DEFAULT 'classic',
+          photo_count INTEGER NOT NULL CHECK (photo_count BETWEEN 1 AND 8),
+          image_url TEXT NOT NULL DEFAULT '',
+          source_image_url TEXT NOT NULL DEFAULT '',
+          chroma_enabled INTEGER NOT NULL DEFAULT 1,
+          chroma_tolerance INTEGER NOT NULL DEFAULT 45,
+          slots_json TEXT NOT NULL DEFAULT '[]',
+          image_width INTEGER NOT NULL DEFAULT 0,
+          image_height INTEGER NOT NULL DEFAULT 0,
+          image_blob BLOB,
+          image_mime TEXT NOT NULL DEFAULT 'image/png',
+          source_blob BLOB,
+          source_mime TEXT NOT NULL DEFAULT 'image/png',
+          is_active INTEGER NOT NULL DEFAULT 1,
+          sort_order INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+      `);
 
-  runInTransaction(conn, () => {
-    conn.exec(`
-      CREATE TABLE frames_v2 (
-        id TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        subtitle TEXT NOT NULL,
-        photo_count INTEGER NOT NULL CHECK (photo_count BETWEEN 1 AND 8),
-        image_url TEXT NOT NULL DEFAULT '',
-        source_image_url TEXT NOT NULL DEFAULT '',
-        chroma_enabled INTEGER NOT NULL DEFAULT 1,
-        chroma_tolerance INTEGER NOT NULL DEFAULT 45,
-        slots_json TEXT NOT NULL DEFAULT '[]',
-        image_width INTEGER NOT NULL DEFAULT 0,
-        image_height INTEGER NOT NULL DEFAULT 0,
-        image_blob BLOB,
-        image_mime TEXT NOT NULL DEFAULT 'image/png',
-        source_blob BLOB,
-        source_mime TEXT NOT NULL DEFAULT 'image/png',
-        is_active INTEGER NOT NULL DEFAULT 1,
-        sort_order INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL DEFAULT (datetime('now')),
-        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      const imgUrlExpr = hasImageUrl ? `COALESCE(image_url, '')` : `''`;
+      const srcUrlExpr = hasSourceUrl ? `COALESCE(source_image_url, '')` : `''`;
+      const imgBlobExpr = hasImageBlob ? `image_blob` : `NULL`;
+      const srcBlobExpr = hasSourceBlob ? `source_blob` : `NULL`;
+      const filterExpr = hasImageBlob
+        ? `(image_blob IS NOT NULL AND length(image_blob) > 0) OR (${imgUrlExpr} != '')`
+        : `(${imgUrlExpr} != '')`;
+
+      conn.exec(`
+        INSERT INTO frames_v2 (
+          id, name, subtitle, category, photo_count,
+          image_url, source_image_url, chroma_enabled, chroma_tolerance,
+          slots_json, image_width, image_height,
+          image_blob, image_mime, source_blob, source_mime,
+          is_active, sort_order, created_at, updated_at
+        )
+        SELECT
+          id, name, subtitle,
+          ${hasCategory ? "COALESCE(NULLIF(TRIM(category), ''), 'classic')" : "'classic'"},
+          photo_count,
+          ${imgUrlExpr},
+          ${srcUrlExpr},
+          ${hasChromaEnabled ? 'COALESCE(chroma_enabled, 1)' : '1'},
+          ${hasChromaTol ? 'COALESCE(chroma_tolerance, 45)' : '45'},
+          ${hasSlotsJson ? "COALESCE(slots_json, '[]')" : "'[]'"},
+          ${hasImgW ? 'COALESCE(image_width, 0)' : '0'},
+          ${hasImgH ? 'COALESCE(image_height, 0)' : '0'},
+          ${imgBlobExpr},
+          ${colNames.has('image_mime') ? "COALESCE(image_mime, 'image/png')" : "'image/png'"},
+          ${srcBlobExpr},
+          ${colNames.has('source_mime') ? "COALESCE(source_mime, 'image/png')" : "'image/png'"},
+          is_active, sort_order, created_at, updated_at
+        FROM frames
+        WHERE ${filterExpr};
+      `);
+
+      conn.exec(`DROP TABLE frames;`);
+      conn.exec(`ALTER TABLE frames_v2 RENAME TO frames;`);
+    });
+    return;
+  }
+
+  // Add category column cleanly to existing upload-only databases
+  if (!colNames.has('category')) {
+    runInTransaction(conn, () => {
+      conn.exec(`ALTER TABLE frames ADD COLUMN category TEXT NOT NULL DEFAULT 'classic';`);
+      conn.exec(
+        `UPDATE frames SET category = 'y2k' WHERE id = 'cyber-greenscreen-4shot' AND category = 'classic';`
       );
-    `);
-
-    const imgUrlExpr = hasImageUrl ? `COALESCE(image_url, '')` : `''`;
-    const srcUrlExpr = hasSourceUrl ? `COALESCE(source_image_url, '')` : `''`;
-    const imgBlobExpr = hasImageBlob ? `image_blob` : `NULL`;
-    const srcBlobExpr = hasSourceBlob ? `source_blob` : `NULL`;
-    const filterExpr = hasImageBlob
-      ? `(image_blob IS NOT NULL AND length(image_blob) > 0) OR (${imgUrlExpr} != '')`
-      : `(${imgUrlExpr} != '')`;
-
-    conn.exec(`
-      INSERT INTO frames_v2 (
-        id, name, subtitle, photo_count,
-        image_url, source_image_url, chroma_enabled, chroma_tolerance,
-        slots_json, image_width, image_height,
-        image_blob, image_mime, source_blob, source_mime,
-        is_active, sort_order, created_at, updated_at
-      )
-      SELECT
-        id, name, subtitle, photo_count,
-        ${imgUrlExpr},
-        ${srcUrlExpr},
-        ${hasChromaEnabled ? 'COALESCE(chroma_enabled, 1)' : '1'},
-        ${hasChromaTol ? 'COALESCE(chroma_tolerance, 45)' : '45'},
-        ${hasSlotsJson ? "COALESCE(slots_json, '[]')" : "'[]'"},
-        ${hasImgW ? 'COALESCE(image_width, 0)' : '0'},
-        ${hasImgH ? 'COALESCE(image_height, 0)' : '0'},
-        ${imgBlobExpr},
-        ${colNames.has('image_mime') ? "COALESCE(image_mime, 'image/png')" : "'image/png'"},
-        ${srcBlobExpr},
-        ${colNames.has('source_mime') ? "COALESCE(source_mime, 'image/png')" : "'image/png'"},
-        is_active, sort_order, created_at, updated_at
-      FROM frames
-      WHERE ${filterExpr};
-    `);
-
-    conn.exec(`DROP TABLE frames;`);
-    conn.exec(`ALTER TABLE frames_v2 RENAME TO frames;`);
-  });
+    });
+  }
 }
 
 function detectMimeFromExt(filePath: string): string {
@@ -303,11 +319,14 @@ export function createFrameDatabase(
   conn.exec('PRAGMA foreign_keys = ON;');
 
   conn.exec(CREATE_FRAMES_TABLE_SQL);
-  migrateToUploadOnlySchema(conn);
+  migrateSchema(conn);
 
   conn.exec(`
     CREATE INDEX IF NOT EXISTS idx_frames_active_sort
       ON frames (is_active, sort_order, created_at);
+
+    CREATE INDEX IF NOT EXISTS idx_frames_category
+      ON frames (category);
 
     CREATE TABLE IF NOT EXISTS app_meta (
       key TEXT PRIMARY KEY,
@@ -317,12 +336,12 @@ export function createFrameDatabase(
 
   const insertFrameStmt = conn.prepare(`
     INSERT INTO frames (
-      id, name, subtitle, photo_count,
+      id, name, subtitle, category, photo_count,
       image_url, source_image_url, chroma_enabled, chroma_tolerance,
       slots_json, image_width, image_height,
       image_blob, image_mime, source_blob, source_mime,
       is_active, sort_order
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const seedDefaults = () => {
@@ -338,6 +357,7 @@ export function createFrameDatabase(
         frame.id,
         frame.name,
         frame.subtitle ?? `${frame.photoCount} SHOTS`,
+        frame.category,
         frame.photoCount,
         `/api/frames/${frame.id}/image`,
         sourceBuf ? `/api/frames/${frame.id}/source` : '',
@@ -424,13 +444,24 @@ export function createFrameDatabase(
     uploadsDir,
 
     listFrames(options = {}) {
-      const { includeInactive = false } = options;
-      const whereClause = includeInactive ? '' : 'WHERE is_active = 1';
+      const { includeInactive = false, category = 'all' } = options;
+      const conditions: string[] = [];
+      const params: SqlParam[] = [];
+
+      if (!includeInactive) {
+        conditions.push('is_active = 1');
+      }
+      if (category && category !== 'all') {
+        conditions.push('category = ?');
+        params.push(category.toLowerCase());
+      }
+
+      const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
       const rows = conn
         .prepare(
           `SELECT ${FRAME_METADATA_COLUMNS} FROM frames ${whereClause} ORDER BY sort_order ASC, datetime(created_at) ASC, id ASC`
         )
-        .all();
+        .all(...params);
 
       return rows.map(mapRowToFrame);
     },
@@ -465,6 +496,7 @@ export function createFrameDatabase(
           payload.subtitle && payload.subtitle.trim().length > 0
             ? payload.subtitle.trim().toUpperCase()
             : `${payload.photoCount} SHOTS`;
+        const category = (payload.category ?? 'classic').trim().toLowerCase() || 'classic';
 
         const rawImageUrl = (payload.imageUrl ?? '').trim();
         const rawSourceUrl = (payload.sourceImageUrl ?? '').trim();
@@ -481,6 +513,7 @@ export function createFrameDatabase(
           frameId,
           payload.name.trim(),
           subtitle,
+          category,
           payload.photoCount,
           storedImageUrl,
           storedSourceUrl,
@@ -514,6 +547,10 @@ export function createFrameDatabase(
         const existing = mapRowToFrame(existingRow);
 
         const nextName = payload.name !== undefined ? payload.name.trim() : existing.name;
+        const nextCategory =
+          payload.category !== undefined
+            ? payload.category.trim().toLowerCase() || existing.category
+            : existing.category;
         const nextPhotoCount = payload.photoCount ?? existing.photoCount;
         const nextSubtitle =
           payload.subtitle !== undefined
@@ -581,6 +618,7 @@ export function createFrameDatabase(
             `UPDATE frames SET
               name = ?,
               subtitle = ?,
+              category = ?,
               photo_count = ?,
               image_url = ?,
               source_image_url = ?,
@@ -601,6 +639,7 @@ export function createFrameDatabase(
           .run(
             nextName,
             nextSubtitle,
+            nextCategory,
             nextPhotoCount,
             nextImageUrl,
             nextSourceUrl,

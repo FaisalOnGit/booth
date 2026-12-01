@@ -3,6 +3,7 @@ import type { CreateFramePayload, FrameSlot } from './types.ts';
 
 export interface SeedFrameEntry extends Omit<CreateFramePayload, 'imageUrl' | 'sourceImageUrl'> {
   id: string;
+  category: string;
   sortOrder: number;
   slots: FrameSlot[];
   overlayDiskPath: string;
@@ -14,6 +15,7 @@ export const DEFAULT_SEED_FRAMES: SeedFrameEntry[] = [
     id: 'cyber-greenscreen-4shot',
     name: 'Cyber Grid 4P',
     subtitle: '4 SHOTS • CHROMA 2x2 GRID',
+    category: 'y2k',
     photoCount: 4,
     chromaEnabled: true,
     chromaTolerance: 45,
@@ -44,6 +46,7 @@ export const DEFAULT_SEED_FRAMES: SeedFrameEntry[] = [
     id: 'brutal-chroma-sample',
     name: 'Brutal Chroma 3P',
     subtitle: '3 SHOTS • CHROMA STRIP',
+    category: 'classic',
     photoCount: 3,
     chromaEnabled: true,
     chromaTolerance: 45,

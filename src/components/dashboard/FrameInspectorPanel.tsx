@@ -12,7 +12,7 @@ import {
   Trash2,
   Wand2,
 } from 'lucide-react';
-import { SAMPLE_GREENSCREEN_FRAMES } from '../../data/frames';
+import { PRESET_CATEGORIES, SAMPLE_GREENSCREEN_FRAMES } from '../../data/frames';
 import type { FrameSlot, FrameTemplate } from '../../types/booth';
 import { BrutalButton } from '../ui/BrutalButton';
 import { BrutalCard } from '../ui/BrutalCard';
@@ -22,6 +22,7 @@ export interface FrameFormState {
   id: string;
   name: string;
   subtitle: string;
+  category: string;
   photoCount: number;
   imageUrl: string;
   sourceImageUrl: string;
@@ -46,7 +47,12 @@ interface FrameInspectorPanelProps {
   hasCustomImageLoaded: boolean;
   onChange: (updater: (prev: FrameFormState) => FrameFormState) => void;
   onUploadImageFile: (file: File) => void;
-  onLoadSampleImage: (sampleUrl: string, sampleName: string, sampleSubtitle: string) => void;
+  onLoadSampleImage: (
+    sampleUrl: string,
+    sampleName: string,
+    sampleSubtitle: string,
+    sampleCategory: string
+  ) => void;
   onReprocessChroma: (chromaEnabled: boolean, tolerance: number) => void;
   onSubmit: (e: React.FormEvent) => void;
   onStartCreate: () => void;
@@ -266,7 +272,12 @@ export const FrameInspectorPanel: React.FC<FrameInspectorPanelProps> = ({
                   type="button"
                   disabled={busy || processingImage}
                   onClick={() =>
-                    onLoadSampleImage(sample.sampleUrl, sample.name, sample.subtitle)
+                    onLoadSampleImage(
+                      sample.sampleUrl,
+                      sample.name,
+                      sample.subtitle,
+                      sample.category
+                    )
                   }
                   className="px-2.5 py-1 rounded-lg bg-[#F8C94A] border-[1.8px] border-[#252936] font-mono-meta text-[10px] font-bold uppercase cursor-pointer hover:brightness-105"
                 >
@@ -468,6 +479,42 @@ export const FrameInspectorPanel: React.FC<FrameInspectorPanelProps> = ({
               className="w-full px-3 py-2 rounded-xl bg-[#FBF7F2] border-[2px] border-[#252936] font-mono-meta text-xs focus:outline-none focus:bg-white"
             />
           </label>
+
+          <div className="flex flex-col gap-1.5">
+            <span className="font-mono-meta text-[10px] font-bold uppercase">
+              KATEGORI FRAME
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {PRESET_CATEGORIES.map((cat) => {
+                const active = form.category.trim().toLowerCase() === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => onChange((p) => ({ ...p, category: cat }))}
+                    className={`px-2.5 py-1 rounded-lg border-[2px] border-[#252936] font-mono-meta text-[10px] font-bold uppercase cursor-pointer ${
+                      active ? 'bg-[#F05A9D]' : 'bg-[#FBF7F2] hover:bg-white'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+            <input
+              type="text"
+              maxLength={30}
+              value={form.category}
+              onChange={(e) =>
+                onChange((p) => ({
+                  ...p,
+                  category: e.target.value.toLowerCase().replace(/[^a-z0-9- ]/g, ''),
+                }))
+              }
+              placeholder="classic / y2k / film / wisuda..."
+              className="w-full px-3 py-1.5 rounded-xl bg-[#FBF7F2] border-[2px] border-[#252936] font-mono-meta text-xs uppercase focus:outline-none focus:bg-white"
+            />
+          </div>
 
           <div className="flex flex-col gap-1.5">
             <span className="font-mono-meta text-[10px] font-bold uppercase">

@@ -15,6 +15,7 @@ export interface ApiHealthStatus {
 function normalizeFrame(frame: FrameTemplate): FrameTemplate {
   return {
     ...frame,
+    category: frame.category || 'classic',
     imageUrl: frame.imageUrl ?? '',
     sourceImageUrl: frame.sourceImageUrl ?? '',
     slots: Array.isArray(frame.slots) ? frame.slots : [],

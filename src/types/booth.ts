@@ -11,6 +11,7 @@ export interface FrameTemplate {
   id: string;
   name: string;
   subtitle: string;
+  category: string;
   photoCount: number;
   imageUrl: string;
   sourceImageUrl?: string;
@@ -29,6 +30,7 @@ export interface FrameInput {
   id?: string;
   name: string;
   subtitle?: string;
+  category?: string;
   photoCount: number;
   imageUrl: string;
   sourceImageUrl?: string;
