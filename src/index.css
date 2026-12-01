@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #F7F0E8;
+  --surface-cream: #FBF7F2;
+  --ink: #252936;
+  --pink: #F05A9D;
+  --pink-light: #FF82B8;
+  --yellow: #F8C94A;
+  --teal: #35B7A5;
+  --purple: #9B5DE5;
+  --blue: #6EA8FF;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-cream);
+  color: var(--ink);
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Typography Families */
+.font-display {
+  font-family: 'Archivo Black', Impact, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-sans-bold {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.font-mono-meta {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.font-hand {
+  font-family: 'Caveat', cursive;
+}
+
+/* Neo-Brutalist Primitives (No soft shadows!) */
+.brutal-border {
+  border: 2.5px solid var(--ink);
+}
+
+.brutal-border-thick {
+  border: 3px solid var(--ink);
+}
+
+.brutal-shadow-sm {
+  box-shadow: 3px 3px 0px var(--ink);
+}
+
+.brutal-shadow {
+  box-shadow: 5px 5px 0px var(--ink);
+}
+
+.brutal-shadow-lg {
+  box-shadow: 6px 6px 0px var(--ink);
+}
+
+/* Interactive Neo-Brutalist Button Physics (PRD §15) */
+.brutal-interactive {
+  border: 2.5px solid var(--ink);
+  box-shadow: 6px 6px 0px var(--ink);
+  transition: transform 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              background-color 120ms ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.brutal-interactive:hover:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0px var(--ink);
+}
+
+.brutal-interactive:active:not(:disabled) {
+  transform: translate(6px, 6px);
+  box-shadow: 0px 0px 0px var(--ink);
+}
+
+.brutal-interactive:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.brutal-interactive-sm {
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0px var(--ink);
+  transition: transform 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              background-color 120ms ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.brutal-interactive-sm:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px var(--ink);
+}
+
+.brutal-interactive-sm:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: 0px 0px 0px var(--ink);
+}
+
+.brutal-interactive-sm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 3D Blocky Countdown Text Extrusion */
+.countdown-extrude {
+  color: var(--surface-cream);
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+  text-shadow:
+    3px 3px 0 var(--ink),
+    6px 6px 0 var(--ink),
+    9px 9px 0 var(--ink);
+}
+
+/* Animations */
+@keyframes countdown-pop {
+  0% {
+    transform: scale(0.55) rotate(-6deg);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.12) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.animate-countdown {
+  animation: countdown-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes camera-flash {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-flash {
+  animation: camera-flash 0.38s ease-out forwards;
+}
+
+@keyframes rec-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.animate-rec {
+  animation: rec-blink 1.2s infinite ease-in-out;
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--tw-rotate, 0deg));
+  }
+  50% {
+    transform: translateY(-4px) rotate(var(--tw-rotate, 0deg));
+  }
+}
+
+.animate-float {
+  animation: float-gentle 3.5s ease-in-out infinite;
+}
+
+/* Hide scrollbars on category pill scroller */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
