@@ -1,111 +1,24 @@
-import type { FrameCategory, FrameTemplate, VibeId } from '../types/booth';
+export interface SampleGreenscreenItem {
+  label: string;
+  name: string;
+  subtitle: string;
+  sampleUrl: string;
+  downloadName: string;
+}
 
-export const VIBES: { id: VibeId; label: string }[] = [
-  { id: 'classic', label: 'CLASSIC' },
-  { id: 'y2k', label: 'Y2K' },
-  { id: 'film', label: 'FILM' },
-  { id: 'cute', label: 'CUTE' },
-  { id: 'party', label: 'PARTY' },
-  { id: 'minimal', label: 'MINIMAL' },
-];
-
-export const FRAME_CATEGORIES: { id: FrameCategory; label: string }[] = [
-  { id: 'all', label: 'ALL' },
-  { id: 'classic', label: 'CLASSIC' },
-  { id: 'y2k', label: 'Y2K' },
-  { id: 'film', label: 'FILM' },
-  { id: 'cute', label: 'CUTE' },
-  { id: 'party', label: 'PARTY' },
-  { id: 'minimal', label: 'MINIMAL' },
-];
-
-export const FRAMES: FrameTemplate[] = [
+export const SAMPLE_GREENSCREEN_FRAMES: SampleGreenscreenItem[] = [
   {
-    id: 'classic-strip',
-    name: 'Classic Brutal',
-    subtitle: '4 SHOTS • DOODLE STRIP',
-    category: 'classic',
-    photoCount: 4,
-    aspectRatio: 1.5,
-    background: '#FBF7F2',
-    accent: '#F05A9D',
-    variant: 'classic-strip',
+    label: 'CONTOH 2x2 (4P)',
+    name: 'Cyber Grid 4P',
+    subtitle: '4 SHOTS • CHROMA 2x2 GRID',
+    sampleUrl: '/samples/cyber-greenscreen-4shot.png',
+    downloadName: 'cyber-greenscreen-4shot.png',
   },
   {
-    id: 'polaroid',
-    name: 'Polaroid',
-    subtitle: '2 SHOTS • GOOD VIBES',
-    category: 'cute',
-    photoCount: 2,
-    aspectRatio: 1.15,
-    background: '#FBF7F2',
-    accent: '#F8C94A',
-    variant: 'polaroid',
-  },
-  {
-    id: 'film-strip',
-    name: 'Film Strip',
-    subtitle: '3 SHOTS • 35MM ANALOG',
-    category: 'film',
-    photoCount: 3,
-    aspectRatio: 1.48,
-    background: '#1E222D',
-    accent: '#F8C94A',
-    variant: 'film-strip',
-  },
-  {
-    id: 'win98',
-    name: 'Windows 98',
-    subtitle: '3 SHOTS • RETRO OS',
-    category: 'y2k',
-    photoCount: 3,
-    aspectRatio: 1.42,
-    background: '#F4F6FA',
-    accent: '#6EA8FF',
-    variant: 'win98',
-  },
-  {
-    id: 'organic',
-    name: 'Colorful Organic',
-    subtitle: '3 SHOTS • WAVY POP',
-    category: 'cute',
-    photoCount: 3,
-    aspectRatio: 1.42,
-    background: '#FBF7F2',
-    accent: '#35B7A5',
-    variant: 'organic',
-  },
-  {
-    id: 'y2k-cyber',
-    name: 'Y2K Cyber',
-    subtitle: '4 SHOTS • MILLENNIUM',
-    category: 'y2k',
-    photoCount: 4,
-    aspectRatio: 1.48,
-    background: '#FBF7F2',
-    accent: '#6EA8FF',
-    variant: 'y2k-cyber',
-  },
-  {
-    id: 'party-pop',
-    name: 'Party Confetti',
-    subtitle: '4 SHOTS • CELEBRATE',
-    category: 'party',
-    photoCount: 4,
-    aspectRatio: 1.48,
-    background: '#F8C94A',
-    accent: '#9B5DE5',
-    variant: 'party-pop',
-  },
-  {
-    id: 'minimal-clean',
-    name: 'Minimal Mono',
-    subtitle: '3 SHOTS • CLEAN STUDIO',
-    category: 'minimal',
-    photoCount: 3,
-    aspectRatio: 1.48,
-    background: '#FFFFFF',
-    accent: '#252936',
-    variant: 'minimal-clean',
+    label: 'CONTOH STRIP (3P)',
+    name: 'Brutal Chroma 3P',
+    subtitle: '3 SHOTS • CHROMA STRIP',
+    sampleUrl: '/samples/brutal-chroma-sample.png',
+    downloadName: 'brutal-chroma-sample.png',
   },
 ];

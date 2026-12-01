@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download, RotateCw, Share2, Sparkles } from 'lucide-react';
+import { Download, RotateCw, Share2 } from 'lucide-react';
 import { PageShell } from '../components/ui/PageShell';
 import { BrutalButton } from '../components/ui/BrutalButton';
 import {
@@ -25,10 +25,8 @@ export const Result: React.FC = () => {
   const {
     selectedFrame,
     photos,
-    showStickers,
     resultBlob,
     resultUrl,
-    toggleStickers,
     setResult,
     resetPhotosForRetakeSession,
   } = useBoothStore();
@@ -50,9 +48,7 @@ export const Result: React.FC = () => {
 
     const timer = window.setTimeout(async () => {
       try {
-        const { blob, url } = await composePhotoStrip(selectedFrame, photos, {
-          showStickers,
-        });
+        const { blob, url } = await composePhotoStrip(selectedFrame, photos);
         if (!cancelled) {
           setResult(blob, url);
           setIsGenerating(false);
@@ -70,7 +66,7 @@ export const Result: React.FC = () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [selectedFrame, photos, showStickers, setResult]);
+  }, [selectedFrame, photos, setResult]);
 
   const showToast = (msg: string) => {
     setFeedbackToast(msg);
@@ -143,7 +139,6 @@ export const Result: React.FC = () => {
         </>
       }
     >
-      {/* Generating State or Result Showcase */}
       {isGenerating || !resultUrl ? (
         <section className="flex-1 flex flex-col items-center justify-center py-12 z-10">
           <div className="bg-[#F8C94A] px-6 py-5 rounded-3xl brutal-border-thick brutal-shadow-lg flex flex-col items-center gap-3 -rotate-2">
@@ -158,14 +153,11 @@ export const Result: React.FC = () => {
         </section>
       ) : (
         <section className="relative z-10 grid grid-cols-12 items-center gap-2 pt-1">
-          {/* Left: Generated Photo Strip */}
           <div className="col-span-7 flex justify-center pl-2">
             <PhotoStrip imageUrl={resultUrl} frameName={selectedFrame.name} />
           </div>
 
-          {/* Right: GOOD VIBES! Bubble + YOUR PHOTO IS READY! + Retro Camera */}
           <div className="col-span-5 flex flex-col items-center justify-between gap-4">
-            {/* Pink Speech Bubble */}
             <div className="relative -rotate-[9deg] w-full max-w-[155px]">
               <div className="relative bg-[#FF66A3] brutal-border brutal-shadow rounded-2xl px-3 py-2.5 text-center">
                 <span
@@ -177,12 +169,10 @@ export const Result: React.FC = () => {
                   <br />
                   VIBES!
                 </p>
-                {/* Speech tail */}
                 <span className="absolute -bottom-2.5 left-5 w-4 h-4 bg-[#FF66A3] border-b-[2.5px] border-r-[2.5px] border-[#252936] rotate-45" />
               </div>
             </div>
 
-            {/* YOUR PHOTO IS READY! */}
             <div className="-rotate-[7deg] text-left w-full pl-1 pt-1">
               <h1 className="font-mono-meta font-bold text-sm sm:text-base leading-tight tracking-tight text-[#252936] uppercase">
                 YOUR PHOTO
@@ -204,19 +194,6 @@ export const Result: React.FC = () => {
               </svg>
             </div>
 
-            {/* Sticker Toggle Pill */}
-            <button
-              type="button"
-              onClick={toggleStickers}
-              className={`px-3 py-1.5 rounded-xl brutal-interactive-sm font-mono-meta text-[10px] font-bold uppercase flex items-center gap-1.5 ${
-                showStickers ? 'bg-[#F8C94A]' : 'bg-[#FBF7F2]'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#252936]" />
-              <span>{showStickers ? 'DOODLES: ON' : 'DOODLES: OFF'}</span>
-            </button>
-
-            {/* Retro Camera Illustration */}
             <RetroCameraIllustration
               variant="result"
               className="w-[125px] sm:w-[140px] -mt-1"
@@ -225,7 +202,6 @@ export const Result: React.FC = () => {
         </section>
       )}
 
-      {/* Toast Feedback + Privacy Note + Action Buttons */}
       <footer className="relative z-10 flex flex-col gap-2.5 pt-1">
         {feedbackToast ? (
           <div className="mx-auto px-3.5 py-1 rounded-xl bg-[#35B7A5] brutal-border text-center">
@@ -239,7 +215,6 @@ export const Result: React.FC = () => {
           </p>
         )}
 
-        {/* Row 1: TAKE ANOTHER | DOWNLOAD */}
         <div className="grid grid-cols-2 gap-3">
           <BrutalButton
             variant="cream"
@@ -264,7 +239,6 @@ export const Result: React.FC = () => {
           </BrutalButton>
         </div>
 
-        {/* Row 2: SHARE + Bottom Sparkle/Checker */}
         <div className="relative flex items-center justify-center pt-0.5">
           <BrutalButton
             variant="cream"

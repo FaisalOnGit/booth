@@ -1,34 +1,44 @@
-export type FrameCategory =
-  | 'all'
-  | 'classic'
-  | 'y2k'
-  | 'film'
-  | 'cute'
-  | 'party'
-  | 'minimal';
-
-export type VibeId = Exclude<FrameCategory, 'all'>;
-
-export type FrameStyleVariant =
-  | 'classic-strip'
-  | 'polaroid'
-  | 'film-strip'
-  | 'win98'
-  | 'organic'
-  | 'y2k-cyber'
-  | 'party-pop'
-  | 'minimal-clean';
+export interface FrameSlot {
+  id: string;
+  x: number; // normalized 0..1
+  y: number; // normalized 0..1
+  width: number; // normalized 0..1
+  height: number; // normalized 0..1
+  borderRadius?: number; // px relative to 900px reference width
+}
 
 export interface FrameTemplate {
   id: string;
   name: string;
   subtitle: string;
-  category: VibeId;
   photoCount: number;
-  aspectRatio: number; // slot width / slot height
-  background: string;
-  accent: string;
-  variant: FrameStyleVariant;
+  imageUrl: string;
+  sourceImageUrl?: string;
+  chromaEnabled?: boolean;
+  chromaTolerance?: number;
+  slots: FrameSlot[];
+  imageWidth?: number;
+  imageHeight?: number;
+  isActive?: boolean;
+  sortOrder?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface FrameInput {
+  id?: string;
+  name: string;
+  subtitle?: string;
+  photoCount: number;
+  imageUrl: string;
+  sourceImageUrl?: string;
+  chromaEnabled?: boolean;
+  chromaTolerance?: number;
+  slots?: FrameSlot[];
+  imageWidth?: number;
+  imageHeight?: number;
+  isActive?: boolean;
+  sortOrder?: number;
 }
 
 export interface CapturedPhoto {

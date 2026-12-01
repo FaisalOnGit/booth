@@ -4,6 +4,7 @@ import { Home } from './pages/Home';
 import { Frame } from './pages/Frame';
 import { Camera } from './pages/Camera';
 import { Result } from './pages/Result';
+import { ManageFrames } from './pages/ManageFrames';
 
 export const App: React.FC = () => {
   return (
@@ -11,6 +12,8 @@ export const App: React.FC = () => {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/frame" element={<Frame />} />
+        <Route path="/admin" element={<ManageFrames />} />
+        <Route path="/manage" element={<Navigate to="/admin" replace />} />
         <Route path="/camera" element={<Camera />} />
         <Route path="/result" element={<Result />} />
         <Route path="*" element={<Navigate to="/" replace />} />

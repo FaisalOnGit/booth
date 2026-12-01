@@ -1,34 +1,32 @@
 import { create } from 'zustand';
-import { FRAMES } from '../data/frames';
+import { fetchFrames } from '../api/frames';
 import type {
   CameraFacingMode,
   CapturedPhoto,
-  FrameCategory,
   FrameTemplate,
   SessionStatus,
-  VibeId,
 } from '../types/booth';
 
 interface BoothState {
-  selectedVibe: VibeId | null;
-  selectedCategory: FrameCategory;
+  frames: FrameTemplate[];
+  framesLoaded: boolean;
+  framesLoading: boolean;
+  framesError: string | null;
+
   selectedFrame: FrameTemplate | null;
   photos: CapturedPhoto[];
   pendingPhoto: CapturedPhoto | null;
   cameraFacingMode: CameraFacingMode;
   flashEnabled: boolean;
-  showStickers: boolean;
   sessionStatus: SessionStatus;
   resultBlob: Blob | null;
   resultUrl: string | null;
 
-  // Actions
-  setVibe: (vibe: VibeId) => void;
-  setCategory: (category: FrameCategory) => void;
+  loadFrames: (force?: boolean) => Promise<void>;
+  setFrames: (frames: FrameTemplate[]) => void;
   selectFrame: (frame: FrameTemplate) => void;
   toggleFacingMode: () => void;
   toggleFlash: () => void;
-  toggleStickers: () => void;
   setPendingPhoto: (photo: CapturedPhoto | null) => void;
   confirmPendingPhoto: () => void;
   retakePendingPhoto: () => void;
@@ -45,35 +43,89 @@ const revokePhoto = (photo: CapturedPhoto | null) => {
   }
 };
 
+function syncSelectedFrame(
+  nextFrames: FrameTemplate[],
+  currentSelected: FrameTemplate | null,
+  hasActivePhotos: boolean
+): FrameTemplate | null {
+  if (nextFrames.length === 0) {
+    return hasActivePhotos ? currentSelected : null;
+  }
+
+  if (currentSelected) {
+    const matched = nextFrames.find((f) => f.id === currentSelected.id);
+    if (matched) return matched;
+    if (hasActivePhotos) return currentSelected;
+  }
+
+  return nextFrames[0];
+}
+
+let pendingLoadPromise: Promise<void> | null = null;
+
 export const useBoothStore = create<BoothState>((set, get) => ({
-  selectedVibe: null,
-  selectedCategory: 'all',
-  selectedFrame: FRAMES[0],
+  frames: [],
+  framesLoaded: false,
+  framesLoading: false,
+  framesError: null,
+
+  selectedFrame: null,
   photos: [],
   pendingPhoto: null,
   cameraFacingMode: 'user',
   flashEnabled: true,
-  showStickers: true,
   sessionStatus: 'idle',
   resultBlob: null,
   resultUrl: null,
 
-  setVibe: (vibe) => {
-    const matchingFrame = FRAMES.find((f) => f.category === vibe) ?? FRAMES[0];
-    set({
-      selectedVibe: vibe,
-      selectedCategory: vibe,
-      selectedFrame: matchingFrame,
-    });
+  loadFrames: async (force = false) => {
+    const { framesLoaded } = get();
+    if (framesLoaded && !force) return;
+    if (pendingLoadPromise && !force) return pendingLoadPromise;
+
+    set({ framesLoading: true, framesError: null });
+
+    const run = (async () => {
+      try {
+        const fetched = await fetchFrames({ includeInactive: false });
+        const { selectedFrame, photos, pendingPhoto } = get();
+        const hasActivePhotos = photos.length > 0 || Boolean(pendingPhoto);
+        set({
+          frames: fetched,
+          framesLoaded: true,
+          framesLoading: false,
+          framesError: null,
+          selectedFrame: syncSelectedFrame(fetched, selectedFrame, hasActivePhotos),
+        });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Gagal memuat frame dari server';
+        set({
+          framesLoading: false,
+          framesError: message,
+        });
+      } finally {
+        pendingLoadPromise = null;
+      }
+    })();
+
+    pendingLoadPromise = run;
+    return run;
   },
 
-  setCategory: (category) => {
-    set({ selectedCategory: category });
+  setFrames: (nextFrames) => {
+    const { selectedFrame, photos, pendingPhoto } = get();
+    const hasActivePhotos = photos.length > 0 || Boolean(pendingPhoto);
+    set({
+      frames: nextFrames,
+      framesLoaded: true,
+      framesError: null,
+      selectedFrame: syncSelectedFrame(nextFrames, selectedFrame, hasActivePhotos),
+    });
   },
 
   selectFrame: (frame) => {
     const { photos, pendingPhoto, resultUrl } = get();
-    // If switching frame when previous photos existed, clean up old session photos
     photos.forEach(revokePhoto);
     revokePhoto(pendingPhoto);
     if (resultUrl) URL.revokeObjectURL(resultUrl);
@@ -96,10 +148,6 @@ export const useBoothStore = create<BoothState>((set, get) => ({
 
   toggleFlash: () => {
     set((state) => ({ flashEnabled: !state.flashEnabled }));
-  },
-
-  toggleStickers: () => {
-    set((state) => ({ showStickers: !state.showStickers }));
   },
 
   setPendingPhoto: (photo) => {
@@ -135,7 +183,6 @@ export const useBoothStore = create<BoothState>((set, get) => ({
   },
 
   addGalleryPhoto: (photo) => {
-    // Set as pendingPhoto so user can review or confirm just like camera capture
     const prev = get().pendingPhoto;
     revokePhoto(prev);
     set({
@@ -176,15 +223,13 @@ export const useBoothStore = create<BoothState>((set, get) => ({
   },
 
   resetAll: () => {
-    const { photos, pendingPhoto, resultUrl } = get();
+    const { photos, pendingPhoto, resultUrl, frames } = get();
     photos.forEach(revokePhoto);
     revokePhoto(pendingPhoto);
     if (resultUrl) URL.revokeObjectURL(resultUrl);
 
     set({
-      selectedVibe: null,
-      selectedCategory: 'all',
-      selectedFrame: FRAMES[0],
+      selectedFrame: frames[0] ?? null,
       photos: [],
       pendingPhoto: null,
       resultBlob: null,

@@ -1,5 +1,4 @@
 import React from 'react';
-import type { VibeId } from '../../types/booth';
 
 export const CameraLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
   <svg viewBox="0 0 32 28" fill="none" className={className} aria-hidden="true">
@@ -441,7 +440,9 @@ export const RetroCameraIllustration: React.FC<{
   );
 };
 
-export const VibeIcon: React.FC<{ vibe: VibeId; className?: string }> = ({
+export type DecorativeVibe = 'classic' | 'y2k' | 'film' | 'cute' | 'party' | 'minimal';
+
+export const VibeIcon: React.FC<{ vibe: DecorativeVibe; className?: string }> = ({
   vibe,
   className = 'w-11 h-11',
 }) => {

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { PageShell } from '../components/ui/PageShell';
 import { BrutalButton } from '../components/ui/BrutalButton';
 import { BrutalCard } from '../components/ui/BrutalCard';
+import { FramePreview } from '../components/booth/FramePreview';
 import {
   ArchSticker,
   CameraLogoIcon,
@@ -12,31 +13,18 @@ import {
   RetroCameraIllustration,
   SmileySticker,
   SparkleStar,
-  VibeIcon,
 } from '../components/ui/Sticker';
-import { VIBES } from '../data/frames';
 import { useBoothStore } from '../store/boothStore';
-import type { VibeId } from '../types/booth';
 
 export const Home: React.FC = () => {
   const navigate = useNavigate();
-  const { selectedVibe, setVibe, setCategory } = useBoothStore();
+  const { frames, framesLoading, selectedFrame, selectFrame, loadFrames } = useBoothStore();
 
-  const handleVibeClick = (vibe: VibeId) => {
-    if (selectedVibe === vibe) {
-      // Deselect back to ALL
-      useBoothStore.setState({ selectedVibe: null, selectedCategory: 'all' });
-    } else {
-      setVibe(vibe);
-    }
-  };
+  useEffect(() => {
+    void loadFrames();
+  }, [loadFrames]);
 
-  const handleStartBooth = () => {
-    if (!selectedVibe) {
-      setCategory('all');
-    }
-    navigate('/frame');
-  };
+  const previewFrames = frames.slice(0, 3);
 
   return (
     <PageShell
@@ -63,7 +51,6 @@ export const Home: React.FC = () => {
     >
       {/* Hero Section */}
       <section className="relative grid grid-cols-12 items-center gap-1 pt-2 pb-1">
-        {/* Left Tilted Headline */}
         <div className="col-span-7 z-10 -rotate-[5deg] origin-left pl-1">
           <h1 className="font-display text-[32px] xs:text-[36px] sm:text-[42px] leading-[0.96] tracking-tight text-[#252936] uppercase">
             <span className="block">TAKE YOUR</span>
@@ -73,7 +60,6 @@ export const Home: React.FC = () => {
               <span className="block">SPECIAL.</span>
             </span>
           </h1>
-          {/* Hand-drawn dark underline */}
           <svg
             viewBox="0 0 180 14"
             className="w-36 sm:w-44 h-3.5 mt-2 ml-4"
@@ -89,7 +75,6 @@ export const Home: React.FC = () => {
           </svg>
         </div>
 
-        {/* Right Retro Camera Illustration */}
         <div className="col-span-5 relative -ml-5 sm:-ml-3 z-10">
           <RetroCameraIllustration
             variant="hero"
@@ -102,7 +87,6 @@ export const Home: React.FC = () => {
       {/* Primary CTA Row */}
       <section className="relative flex items-center justify-center py-1 z-10">
         <div className="relative inline-flex items-center">
-          {/* Action ticks left of button */}
           <svg
             viewBox="0 0 28 32"
             className="w-6 h-7 mr-2 -mt-4 shrink-0"
@@ -133,7 +117,7 @@ export const Home: React.FC = () => {
             variant="yellow"
             size="lg"
             glossy
-            onClick={handleStartBooth}
+            onClick={() => navigate('/frame')}
             className="min-w-[260px] sm:min-w-[295px]"
           >
             <CameraLogoIcon className="w-6 h-6" />
@@ -143,42 +127,59 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* Pick Your Vibe Card */}
+      {/* Live Available Frames Quick Picker */}
       <section className="relative z-10">
         <BrutalCard shadowSize="lg" className="p-4 sm:p-5">
           <div className="flex items-center gap-2.5 mb-3.5">
             <SparkleStar color="#9B5DE5" size={24} />
             <h2 className="font-display text-sm sm:text-base tracking-wide uppercase text-[#252936] shrink-0">
-              PICK YOUR VIBE
+              READY FRAMES
             </h2>
             <div className="flex-1 h-[2px] bg-[#252936]" />
+            <button
+              type="button"
+              onClick={() => navigate('/admin')}
+              className="px-2 py-0.5 rounded-lg bg-[#F7F0E8] hover:bg-[#F8C94A] border-[1.8px] border-[#252936] font-mono-meta text-[10px] font-bold uppercase inline-flex items-center gap-1 cursor-pointer shrink-0"
+            >
+              <SlidersHorizontal className="w-3 h-3" />
+              <span>ADMIN</span>
+            </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-            {VIBES.map((vibe) => {
-              const isSelected = selectedVibe === vibe.id;
-              return (
-                <button
-                  key={vibe.id}
-                  type="button"
-                  onClick={() => handleVibeClick(vibe.id)}
-                  aria-pressed={isSelected}
-                  className={`flex flex-col items-center justify-between py-3 px-2 rounded-2xl brutal-interactive-sm ${
-                    isSelected
-                      ? 'bg-[#F8C94A] ring-2 ring-[#F05A9D] -translate-x-[1px] -translate-y-[1px]'
-                      : 'bg-[#F7F0E8] hover:bg-[#FBF7F2]'
-                  }`}
-                >
-                  <div className="h-11 flex items-center justify-center">
-                    <VibeIcon vibe={vibe.id} />
-                  </div>
-                  <span className="mt-1.5 font-sans-bold font-bold text-xs sm:text-[13px] tracking-wide text-[#252936]">
-                    {vibe.label}
+          {previewFrames.length > 0 ? (
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+              {previewFrames.map((frame) => (
+                <div key={frame.id} className="flex flex-col gap-1">
+                  <FramePreview
+                    frame={frame}
+                    selected={selectedFrame?.id === frame.id}
+                    onSelect={(picked) => {
+                      selectFrame(picked);
+                      navigate('/frame');
+                    }}
+                  />
+                  <span className="font-mono-meta text-[10px] font-bold text-center text-[#252936] truncate uppercase">
+                    {frame.name}
                   </span>
-                </button>
-              );
-            })}
-          </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-4 text-center flex flex-col items-center gap-2">
+              <p className="font-mono-meta text-xs font-semibold text-[#252936] uppercase">
+                {framesLoading ? 'MEMUAT FRAME...' : 'BELUM ADA FRAME DIUPLOAD'}
+              </p>
+              {!framesLoading && (
+                <BrutalButton
+                  variant="cream"
+                  size="sm"
+                  onClick={() => navigate('/admin')}
+                >
+                  UPLOAD FRAME DI DASHBOARD
+                </BrutalButton>
+              )}
+            </div>
+          )}
         </BrutalCard>
       </section>
 
