@@ -1,0 +1,121 @@
+name: CI/CD Brutal Booth
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Typecheck, Build & Push ARM64 Image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: ci-verify-${{ github.ref }}
+      cancel-in-progress: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck application
+        run: bun run lint
+
+      - name: Build client bundle
+        run: bun run build
+
+      - name: Set up QEMU (ARM64)
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ARM64 Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/arm64
+          push: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
+          tags: |
+            ghcr.io/faisalongit/booth:latest
+            ghcr.io/faisalongit/booth:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to Armbian Server
+    needs: verify
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, armbian-booth]
+    permissions:
+      contents: read
+      packages: read
+    concurrency:
+      group: deploy-booth
+      cancel-in-progress: false
+
+    steps:
+      - name: Pull latest code & deploy prebuilt GHCR image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_ACTOR: ${{ github.actor }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/apps/booth' }}
+          BOOTH_IMAGE: ghcr.io/faisalongit/booth:latest
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          set -euo pipefail
+
+          if [ ! -d "$DEPLOY_PATH/.git" ]; then
+            echo "::error::Direktori Git repository tidak ditemukan di $DEPLOY_PATH"
+            exit 1
+          fi
+
+          cd "$DEPLOY_PATH"
+          AUTH_B64=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" fetch origin main
+          git checkout main
+          git reset --hard origin/main
+
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GH_ACTOR" --password-stdin
+
+          docker compose pull brutal-booth
+          docker compose up -d --no-build --remove-orphans brutal-booth
+          docker image prune -f >/dev/null 2>&1 || true
+
+          for i in $(seq 1 25); do
+            if docker compose exec -T brutal-booth bun -e "fetch('http://127.0.0.1:' + (process.env.PORT || 4400) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))" >/dev/null 2>&1; then
+              echo "Brutal Booth container sehat dan berjalan di port ${PORT:-4400}."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "::error::Health check timeout setelah deploy"
+          docker compose logs --tail=50 brutal-booth
+          exit 1

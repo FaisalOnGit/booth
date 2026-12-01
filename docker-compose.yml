@@ -1,0 +1,20 @@
+services:
+  brutal-booth:
+    image: ${BOOTH_IMAGE:-ghcr.io/faisalongit/booth:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: brutal-booth
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4400}:4400"
+    environment:
+      NODE_ENV: production
+      PORT: 4400
+      HOST: 0.0.0.0
+      DB_PATH: /app/data/brutal-booth.sqlite
+    volumes:
+      - booth_data:/app/data
+
+volumes:
+  booth_data:
