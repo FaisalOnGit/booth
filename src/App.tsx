@@ -14,6 +14,7 @@ export const App: React.FC = () => {
         <Route path="/" element={<Home />} />
         <Route path="/frame" element={<Frame />} />
         <Route path="/admin" element={<ManageFrames />} />
+        <Route path="/dashboard" element={<ManageFrames />} />
         <Route path="/manage" element={<Navigate to="/admin" replace />} />
         <Route path="/camera" element={<Camera />} />
         <Route path="/adjust" element={<Adjust />} />

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PageShell } from '../components/ui/PageShell';
 import { BrutalAlert } from '../components/ui/BrutalAlert';
 import { BrutalButton } from '../components/ui/BrutalButton';
@@ -114,9 +114,9 @@ export const Frame: React.FC = () => {
         </div>
       </section>
 
-      {/* Category Filter Bar + Dashboard Button */}
+      {/* Category Filter Bar */}
       <section className="relative z-10">
-        <div className="flex items-end justify-between mb-1">
+        <div className="flex items-end mb-1">
           <svg
             viewBox="0 0 36 28"
             className="w-7 h-5 -mb-2 -ml-2"
@@ -138,15 +138,6 @@ export const Frame: React.FC = () => {
               strokeLinejoin="round"
             />
           </svg>
-
-          <button
-            type="button"
-            onClick={() => navigate('/admin')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FBF7F2] hover:bg-[#F8C94A] brutal-interactive-sm font-mono-meta text-[10px] font-bold uppercase text-[#252936]"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>DASHBOARD FRAME</span>
-          </button>
         </div>
 
         <div
@@ -208,23 +199,14 @@ export const Frame: React.FC = () => {
             <p className="font-display text-sm uppercase text-[#252936]">
               {framesLoading ? 'LOADING FRAMES...' : 'BELUM ADA FRAME DI KATEGORI INI'}
             </p>
-            {!framesLoading && (
+            {!framesLoading && categoryFilter !== 'all' && (
               <div className="flex flex-wrap items-center justify-center gap-2">
-                {categoryFilter !== 'all' && (
-                  <BrutalButton
-                    variant="cream"
-                    size="sm"
-                    onClick={() => handleFilterChange('all')}
-                  >
-                    TAMPILKAN SEMUA
-                  </BrutalButton>
-                )}
                 <BrutalButton
-                  variant="yellow"
+                  variant="cream"
                   size="sm"
-                  onClick={() => navigate('/admin')}
+                  onClick={() => handleFilterChange('all')}
                 >
-                  UPLOAD DI DASHBOARD
+                  TAMPILKAN SEMUA
                 </BrutalButton>
               </div>
             )}

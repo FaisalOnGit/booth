@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PageShell } from '../components/ui/PageShell';
 import { BrutalButton } from '../components/ui/BrutalButton';
 import { BrutalCard } from '../components/ui/BrutalCard';
@@ -136,14 +136,6 @@ export const Home: React.FC = () => {
               READY FRAMES
             </h2>
             <div className="flex-1 h-[2px] bg-[#252936]" />
-            <button
-              type="button"
-              onClick={() => navigate('/admin')}
-              className="px-2 py-0.5 rounded-lg bg-[#F7F0E8] hover:bg-[#F8C94A] border-[1.8px] border-[#252936] font-mono-meta text-[10px] font-bold uppercase inline-flex items-center gap-1 cursor-pointer shrink-0"
-            >
-              <SlidersHorizontal className="w-3 h-3" />
-              <span>ADMIN</span>
-            </button>
           </div>
 
           {previewFrames.length > 0 ? (
@@ -167,17 +159,8 @@ export const Home: React.FC = () => {
           ) : (
             <div className="py-4 text-center flex flex-col items-center gap-2">
               <p className="font-mono-meta text-xs font-semibold text-[#252936] uppercase">
-                {framesLoading ? 'MEMUAT FRAME...' : 'BELUM ADA FRAME DIUPLOAD'}
+                {framesLoading ? 'MEMUAT FRAME...' : 'BELUM ADA FRAME TERSEDIA'}
               </p>
-              {!framesLoading && (
-                <BrutalButton
-                  variant="cream"
-                  size="sm"
-                  onClick={() => navigate('/admin')}
-                >
-                  UPLOAD FRAME DI DASHBOARD
-                </BrutalButton>
-              )}
             </div>
           )}
         </BrutalCard>

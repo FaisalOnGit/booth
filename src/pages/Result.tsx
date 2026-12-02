@@ -107,35 +107,39 @@ export const Result: React.FC = () => {
           <ArchSticker
             color="#35B7A5"
             size={80}
-            className="fixed sm:absolute -left-9 top-[18%] rotate-[22deg] z-0"
+            className="fixed sm:absolute -left-10 top-[15%] rotate-[22deg] z-0"
+          />
+          <ArchSticker
+            color="#F05A9D"
+            size={74}
+            className="fixed sm:absolute -right-10 top-[16%] -rotate-[22deg] z-0"
           />
           <SmileySticker
-            size={56}
-            className="fixed sm:absolute -left-2 top-[30%] z-10 pointer-events-none"
+            size={54}
+            className="fixed sm:absolute -left-6 top-[32%] z-20 pointer-events-none"
           />
-          <SparkleStar
-            color="#9B5DE5"
-            size={28}
-            className="fixed sm:absolute left-4 top-[43%] z-10"
+          <SmileySticker
+            size={50}
+            className="fixed sm:absolute -right-5 top-[38%] z-20 pointer-events-none"
           />
           <PinkStarburst
             size={58}
-            className="fixed sm:absolute -left-3 top-[56%] z-10 pointer-events-none"
+            className="fixed sm:absolute -left-6 top-[53%] z-20 pointer-events-none"
           />
           <ArchSticker
             color="#9B5DE5"
             size={80}
-            className="fixed sm:absolute -right-8 top-[58%] -rotate-[18deg] z-0"
+            className="fixed sm:absolute -right-10 top-[58%] -rotate-[18deg] z-0"
           />
           <ArchSticker
             color="#35B7A5"
             size={74}
-            className="fixed sm:absolute -left-9 bottom-[22%] rotate-[15deg] z-0"
+            className="fixed sm:absolute -left-10 bottom-[20%] rotate-[15deg] z-0"
           />
           <ArchSticker
             color="#35B7A5"
             size={78}
-            className="fixed sm:absolute -right-7 -bottom-3 -rotate-[18deg] z-0"
+            className="fixed sm:absolute -right-8 -bottom-3 -rotate-[18deg] z-0"
           />
         </>
       }
@@ -153,51 +157,66 @@ export const Result: React.FC = () => {
           </div>
         </section>
       ) : (
-        <section className="relative z-10 grid grid-cols-12 items-center gap-2 pt-1">
-          <div className="col-span-7 flex justify-center pl-2">
-            <PhotoStrip imageUrl={resultUrl} frameName={selectedFrame.name} />
+        <section className="relative z-10 flex-1 flex flex-col items-center justify-center gap-2 pt-0.5">
+          {/* Compact Centered Heading */}
+          <div className="text-center">
+            <h1 className="font-display text-lg sm:text-xl leading-tight tracking-wide text-[#252936] uppercase">
+              YOUR PHOTO IS READY!
+            </h1>
+            <svg
+              viewBox="0 0 180 10"
+              className="w-36 sm:w-44 h-2.5 mx-auto -mt-0.5"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 7C58 3 122 2.5 176 3.5"
+                stroke="#F05A9D"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+            </svg>
           </div>
 
-          <div className="col-span-5 flex flex-col items-center justify-between gap-4">
-            <div className="relative -rotate-[9deg] w-full max-w-[155px]">
-              <div className="relative bg-[#FF66A3] brutal-border brutal-shadow rounded-2xl px-3 py-2.5 text-center">
+          {/* Centered Large Frame Stage with Edge Stickers */}
+          <div className="relative w-full flex items-center justify-center py-1">
+            {/* Top-left edge sparkle */}
+            <SparkleStar
+              color="#9B5DE5"
+              size={26}
+              className="pointer-events-none absolute top-2 -left-2 sm:-left-1 z-20"
+            />
+
+            {/* Top-right edge GOOD VIBES! sticker */}
+            <div className="pointer-events-none absolute -top-2 -right-3 sm:-right-4 rotate-[9deg] z-20">
+              <div className="relative bg-[#FF66A3] brutal-border brutal-shadow-sm rounded-2xl px-2.5 py-1.5 text-center">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-1.5 left-2 w-3.5 h-2.5 border-t-[2.5px] border-l-[2.5px] border-white/85 rounded-tl-md"
+                  className="absolute top-1 left-1.5 w-2.5 h-2 border-t-[2px] border-l-[2px] border-white/85 rounded-tl"
                 />
-                <p className="font-display text-lg sm:text-xl leading-[0.98] text-[#252936] uppercase">
+                <p className="font-display text-xs sm:text-sm leading-[0.98] text-[#252936] uppercase">
                   GOOD
                   <br />
                   VIBES!
                 </p>
-                <span className="absolute -bottom-2.5 left-5 w-4 h-4 bg-[#FF66A3] border-b-[2.5px] border-r-[2.5px] border-[#252936] rotate-45" />
+                <span className="absolute -bottom-1.5 left-3.5 w-3 h-3 bg-[#FF66A3] border-b-[2px] border-r-[2px] border-[#252936] rotate-45" />
               </div>
             </div>
 
-            <div className="-rotate-[7deg] text-left w-full pl-1 pt-1">
-              <h1 className="font-mono-meta font-bold text-sm sm:text-base leading-tight tracking-tight text-[#252936] uppercase">
-                YOUR PHOTO
-                <br />
-                IS READY!
-              </h1>
-              <svg
-                viewBox="0 0 130 10"
-                className="w-24 sm:w-28 h-2.5 mt-0.5"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M3 7C42 3 88 2.5 127 3"
-                  stroke="#F05A9D"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </div>
+            {/* Main Centered Photo Strip */}
+            <PhotoStrip imageUrl={resultUrl} frameName={selectedFrame.name} />
 
+            {/* Bottom-left edge sparkle */}
+            <SparkleStar
+              color="#F8C94A"
+              size={26}
+              className="pointer-events-none absolute bottom-3 -left-2 sm:-left-1 z-20"
+            />
+
+            {/* Bottom-right edge retro camera sticker */}
             <RetroCameraIllustration
               variant="result"
-              className="w-[125px] sm:w-[140px] -mt-1"
+              className="pointer-events-none absolute -bottom-2 -right-3 sm:-right-4 w-[76px] sm:w-[88px] rotate-[6deg] z-20"
             />
           </div>
         </section>
