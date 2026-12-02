@@ -8,12 +8,12 @@ const repo = createFrameDatabase();
 const app = createServerApp(repo);
 
 const server = app.listen(port, host, () => {
-  console.log(`[brutal-booth-api] Express + SQLite listening on http://127.0.0.1:${port}`);
-  console.log(`[brutal-booth-api] SQLite database: ${repo.dbPath}`);
+  console.log(`[chzz-api] Express + SQLite listening on http://127.0.0.1:${port}`);
+  console.log(`[chzz-api] SQLite database: ${repo.dbPath}`);
 });
 
 function shutdown(signal: string) {
-  console.log(`[brutal-booth-api] Received ${signal}, shutting down...`);
+  console.log(`[chzz-api] Received ${signal}, shutting down...`);
   server.close(() => {
     repo.close();
     process.exit(0);

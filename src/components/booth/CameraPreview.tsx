@@ -89,7 +89,7 @@ export const CameraPreview: React.FC<CameraPreviewProps> = ({
                 WE NEED YOUR CAMERA.
               </h2>
               <p className="font-mono-meta text-xs text-[#252936]/85 max-w-[260px] mb-5">
-                Please allow camera access to use BRUTAL BOOTH, or pick photos from your gallery.
+                Please allow camera access to use chzz!, or pick photos from your gallery.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <BrutalButton variant="yellow" size="sm" onClick={onRetryCamera}>

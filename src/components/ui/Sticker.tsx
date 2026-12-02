@@ -1,15 +1,13 @@
 import React from 'react';
 
-export const CameraLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 32 28" fill="none" className={className} aria-hidden="true">
-    <path
-      d="M10 4L12.2 1.5H19.8L22 4H27C28.6569 4 30 5.34315 30 7V23C30 24.6569 28.6569 26 27 26H5C3.34315 26 2 24.6569 2 23V7C2 5.34315 3.34315 4 5 4H10Z"
-      fill="#252936"
-    />
-    <circle cx="16" cy="15" r="6.2" fill="#FBF7F2" />
-    <circle cx="16" cy="15" r="3.6" fill="#252936" />
-    <circle cx="24.5" cy="9.5" r="1.8" fill="#FBF7F2" />
-  </svg>
+export const CameraLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => (
+  <img
+    src="/logo.png"
+    alt=""
+    aria-hidden="true"
+    draggable={false}
+    className={`object-contain select-none ${className}`}
+  />
 );
 
 export const HeaderRays: React.FC<{ className?: string }> = ({ className = '' }) => (
@@ -429,9 +427,9 @@ export const RetroCameraIllustration: React.FC<{
               textAnchor="middle"
               fill="#252936"
               fontFamily="'Archivo Black', sans-serif"
-              fontSize="13.5"
+              fontSize="14.5"
             >
-              CHEESE!
+              chzz!
             </text>
           </g>
         )}

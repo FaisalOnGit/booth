@@ -16,12 +16,12 @@ export const TopBar: React.FC<TopBarProps> = ({ metaText }) => {
         {/* Brand Link */}
         <Link
           to="/"
-          className="flex items-center gap-2 px-3 sm:px-3.5 py-2 shrink-0 hover:bg-[#F8C94A]/25 transition-colors border-r-[2px] border-[#252936]"
-          aria-label="BRUTAL BOOTH Home"
+          className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 shrink-0 hover:bg-[#F8C94A]/25 transition-colors border-r-[2px] border-[#252936]"
+          aria-label="chzz! Home"
         >
-          <CameraLogoIcon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
-          <span className="font-display text-[13px] sm:text-[15px] tracking-tight text-[#252936] whitespace-nowrap">
-            BRUTAL BOOTH
+          <CameraLogoIcon className="w-9 h-9 sm:w-10 sm:h-10 -my-1.5 -ml-1 shrink-0" />
+          <span className="font-display brutal-brand-text text-[16px] sm:text-[18px] leading-none whitespace-nowrap">
+            chzz!
           </span>
         </Link>
 

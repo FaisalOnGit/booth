@@ -577,11 +577,11 @@ export const ManageFrames: React.FC = () => {
           <div className="flex items-center gap-3 flex-wrap">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 pr-3 border-r-[2px] border-[#252936] hover:opacity-80"
+              className="inline-flex items-center gap-1.5 pr-3 border-r-[2px] border-[#252936] hover:opacity-80"
             >
-              <CameraLogoIcon className="w-6 h-6 shrink-0" />
-              <span className="font-display text-base sm:text-lg tracking-tight uppercase">
-                BRUTAL BOOTH
+              <CameraLogoIcon className="w-10 h-10 sm:w-11 sm:h-11 -my-1.5 -ml-1 shrink-0" />
+              <span className="font-display brutal-brand-text text-lg sm:text-xl leading-none">
+                chzz!
               </span>
             </Link>
 

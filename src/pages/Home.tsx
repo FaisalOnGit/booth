@@ -120,7 +120,7 @@ export const Home: React.FC = () => {
             onClick={() => navigate('/frame')}
             className="min-w-[260px] sm:min-w-[295px]"
           >
-            <CameraLogoIcon className="w-6 h-6" />
+            <CameraLogoIcon className="w-9 h-9 -my-1.5 -ml-1 shrink-0" />
             <span>START BOOTH</span>
             <ArrowRight className="w-5 h-5 stroke-[2.8]" />
           </BrutalButton>

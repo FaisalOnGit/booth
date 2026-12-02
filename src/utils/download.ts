@@ -12,7 +12,7 @@ export function getExportFilename(): string {
   const d = String(now.getDate()).padStart(2, '0');
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
-  return `brutal-booth-${y}${m}${d}-${hh}${mm}.png`;
+  return `chzz-${y}${m}${d}-${hh}${mm}.png`;
 }
 
 export function downloadBlob(blob: Blob, filename: string = getExportFilename()): void {
@@ -39,8 +39,8 @@ export async function shareOrDownloadBlob(
     if (canShareFiles) {
       try {
         await navigator.share({
-          title: 'BRUTAL BOOTH',
-          text: 'Made with BRUTAL BOOTH — No login. Just photos.',
+          title: 'chzz!',
+          text: 'Made with chzz! — No login. Just photos.',
           files: [file],
         });
         return 'shared';
