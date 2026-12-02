@@ -4,6 +4,7 @@ import type {
   CameraFacingMode,
   CapturedPhoto,
   FrameTemplate,
+  PhotoTransform,
   SessionStatus,
 } from '../types/booth';
 
@@ -31,6 +32,12 @@ interface BoothState {
   confirmPendingPhoto: () => void;
   retakePendingPhoto: () => void;
   addGalleryPhoto: (photo: CapturedPhoto) => void;
+  updatePhotoTransform: (photoId: string, patch: Partial<PhotoTransform>) => void;
+  resetPhotoTransform: (photoId: string) => void;
+  resetAllPhotoTransforms: () => void;
+  swapPhotos: (indexA: number, indexB: number) => void;
+  replacePhotoAt: (index: number, photo: CapturedPhoto) => void;
+  clearResult: () => void;
   setResult: (blob: Blob, url: string) => void;
   setSessionStatus: (status: SessionStatus) => void;
   resetPhotosForRetakeSession: () => void;
@@ -169,7 +176,7 @@ export const useBoothStore = create<BoothState>((set, get) => ({
     set({
       photos: nextPhotos,
       pendingPhoto: null,
-      sessionStatus: nextPhotos.length >= targetCount ? 'generating' : 'capturing',
+      sessionStatus: nextPhotos.length >= targetCount ? 'adjusting' : 'capturing',
     });
   },
 
@@ -188,6 +195,107 @@ export const useBoothStore = create<BoothState>((set, get) => ({
     set({
       pendingPhoto: photo,
       sessionStatus: 'reviewing-shot',
+    });
+  },
+
+  updatePhotoTransform: (photoId, patch) => {
+    const { photos, resultUrl } = get();
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    const nextPhotos = photos.map((p) => {
+      if (p.id !== photoId) return p;
+      const base: PhotoTransform = p.transform ?? {
+        x: 0,
+        y: 0,
+        scale: 1,
+        mirror: false,
+      };
+      return {
+        ...p,
+        transform: {
+          ...base,
+          ...patch,
+        },
+      };
+    });
+    set({
+      photos: nextPhotos,
+      resultBlob: null,
+      resultUrl: null,
+    });
+  },
+
+  resetPhotoTransform: (photoId) => {
+    const { photos, resultUrl } = get();
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    const nextPhotos = photos.map((p) =>
+      p.id === photoId
+        ? { ...p, transform: { x: 0, y: 0, scale: 1, mirror: false } }
+        : p
+    );
+    set({
+      photos: nextPhotos,
+      resultBlob: null,
+      resultUrl: null,
+    });
+  },
+
+  resetAllPhotoTransforms: () => {
+    const { photos, resultUrl } = get();
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    const nextPhotos = photos.map((p) => ({
+      ...p,
+      transform: { x: 0, y: 0, scale: 1, mirror: false },
+    }));
+    set({
+      photos: nextPhotos,
+      resultBlob: null,
+      resultUrl: null,
+    });
+  },
+
+  swapPhotos: (indexA, indexB) => {
+    const { photos, resultUrl } = get();
+    if (
+      indexA === indexB ||
+      indexA < 0 ||
+      indexB < 0 ||
+      indexA >= photos.length ||
+      indexB >= photos.length
+    ) {
+      return;
+    }
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    const nextPhotos = [...photos];
+    const temp = nextPhotos[indexA];
+    nextPhotos[indexA] = nextPhotos[indexB];
+    nextPhotos[indexB] = temp;
+    set({
+      photos: nextPhotos,
+      resultBlob: null,
+      resultUrl: null,
+    });
+  },
+
+  replacePhotoAt: (index, photo) => {
+    const { photos, resultUrl } = get();
+    if (index < 0 || index >= photos.length) return;
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    revokePhoto(photos[index]);
+    const nextPhotos = [...photos];
+    nextPhotos[index] = photo;
+    set({
+      photos: nextPhotos,
+      resultBlob: null,
+      resultUrl: null,
+    });
+  },
+
+  clearResult: () => {
+    const { resultUrl } = get();
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    set({
+      resultBlob: null,
+      resultUrl: null,
     });
   },
 

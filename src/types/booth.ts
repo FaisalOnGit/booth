@@ -43,12 +43,20 @@ export interface FrameInput {
   sortOrder?: number;
 }
 
+export interface PhotoTransform {
+  x: number; // horizontal offset relative to slot width (0 = centered)
+  y: number; // vertical offset relative to slot height (0 = centered)
+  scale: number; // zoom multiplier (1..3)
+  mirror?: boolean; // horizontal flip
+}
+
 export interface CapturedPhoto {
   id: string;
   blob: Blob;
   url: string;
   width: number;
   height: number;
+  transform?: PhotoTransform;
 }
 
 export type CameraFacingMode = 'user' | 'environment';
@@ -58,6 +66,7 @@ export type SessionStatus =
   | 'choosing-frame'
   | 'capturing'
   | 'reviewing-shot'
+  | 'adjusting'
   | 'generating'
   | 'ready';
 

@@ -46,10 +46,10 @@ export const Camera: React.FC = () => {
     }
   }, [selectedFrame, navigate]);
 
-  // Automatically advance to /result once required photos are confirmed
+  // Automatically advance to /adjust once required photos are confirmed
   useEffect(() => {
     if (selectedFrame && photos.length >= selectedFrame.photoCount && !pendingPhoto) {
-      navigate('/result');
+      navigate('/adjust');
     }
   }, [selectedFrame, photos.length, pendingPhoto, navigate]);
 
@@ -117,7 +117,7 @@ export const Camera: React.FC = () => {
 
   return (
     <PageShell
-      metaText="STEP 3 / 4 • TAKE YOUR PHOTO"
+      metaText="STEP 3 / 5 • TAKE YOUR PHOTO"
       decorations={
         <>
           <PinkStarburst

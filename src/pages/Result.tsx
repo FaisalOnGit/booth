@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download, RotateCw, Share2 } from 'lucide-react';
+import { Download, Move, RotateCw, Share2 } from 'lucide-react';
 import { PageShell } from '../components/ui/PageShell';
 import { BrutalAlert } from '../components/ui/BrutalAlert';
 import { BrutalButton } from '../components/ui/BrutalButton';
@@ -101,7 +101,7 @@ export const Result: React.FC = () => {
 
   return (
     <PageShell
-      metaText="RESULT"
+      metaText="STEP 5 / 5 • RESULT"
       decorations={
         <>
           <ArchSticker
@@ -242,22 +242,33 @@ export const Result: React.FC = () => {
           </BrutalButton>
         </div>
 
-        <div className="relative flex items-center justify-center pt-0.5">
+        <div className="relative grid grid-cols-2 gap-3 pt-0.5">
+          <BrutalButton
+            variant="cream"
+            size="md"
+            disabled={isGenerating}
+            onClick={() => navigate('/adjust')}
+            className="py-3 text-xs sm:text-sm px-3"
+          >
+            <Move className="w-4 h-4 stroke-[2.6] shrink-0" />
+            <span>ATUR POSISI</span>
+          </BrutalButton>
+
           <BrutalButton
             variant="cream"
             size="md"
             disabled={!resultBlob || isGenerating}
             onClick={handleShare}
-            className="w-[76%] sm:w-[74%] py-3 text-xs sm:text-sm"
+            className="py-3 text-xs sm:text-sm px-3"
           >
-            <Share2 className="w-4 h-4 stroke-[2.6]" />
+            <Share2 className="w-4 h-4 stroke-[2.6] shrink-0" />
             <span>SHARE</span>
           </BrutalButton>
 
           <SparkleStar
             color="#9B5DE5"
-            size={28}
-            className="absolute right-1 -bottom-1"
+            size={26}
+            className="pointer-events-none absolute -right-2 -bottom-3"
           />
         </div>
 

@@ -63,7 +63,7 @@ export const Frame: React.FC = () => {
 
   return (
     <PageShell
-      metaText="STEP 2 / 4 • CHOOSE FRAME"
+      metaText="STEP 2 / 5 • CHOOSE FRAME"
       decorations={
         <>
           <ArchSticker
