@@ -31,6 +31,7 @@ import {
   FrameInspectorPanel,
   type FrameFormState,
 } from '../components/dashboard/FrameInspectorPanel';
+import { BrutalAlert } from '../components/ui/BrutalAlert';
 import { BrutalButton } from '../components/ui/BrutalButton';
 import { BrutalCard } from '../components/ui/BrutalCard';
 import { CameraLogoIcon, HeaderChecker, SparkleStar } from '../components/ui/Sticker';
@@ -662,35 +663,46 @@ export const ManageFrames: React.FC = () => {
         {(toastMsg || errorMsg || (health?.ok && health.schema !== 'upload-only')) && (
           <div className="flex flex-col gap-2">
             {health?.ok && health.schema !== 'upload-only' && (
-              <div className="px-4 py-2.5 rounded-2xl bg-[#F8C94A] brutal-border brutal-shadow-sm font-mono-meta text-xs font-bold flex items-center justify-between gap-2">
-                <span>
-                  ! SERVER API MASIH VERSI LAMA — RESTART TERMINAL DEV (CTRL+C LALU JALANKAN BUN RUN DEV) AGAR GAMBAR & SLOT FRAME AKTIF.
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void loadDashboard()}
-                  className="px-2.5 py-1 rounded-lg bg-[#FBF7F2] border-[1.8px] border-[#252936] text-[10px] uppercase cursor-pointer shrink-0"
-                >
-                  REFRESH
-                </button>
-              </div>
+              <BrutalAlert
+                variant="warning"
+                action={
+                  <button
+                    type="button"
+                    onClick={() => void loadDashboard()}
+                    className="px-2.5 py-1 rounded-lg bg-[#FBF7F2] border-[1.8px] border-[#252936] text-[10px] uppercase cursor-pointer shrink-0"
+                  >
+                    REFRESH
+                  </button>
+                }
+              >
+                SERVER API MASIH VERSI LAMA — RESTART TERMINAL DEV (CTRL+C LALU JALANKAN BUN RUN DEV) AGAR GAMBAR & SLOT FRAME AKTIF.
+              </BrutalAlert>
             )}
             {toastMsg && (
-              <div className="px-4 py-2.5 rounded-2xl bg-[#35B7A5] brutal-border brutal-shadow-sm font-mono-meta text-xs font-bold uppercase">
-                ✓ {toastMsg}
-              </div>
+              <BrutalAlert
+                variant="success"
+                onClose={() => setToastMsg(null)}
+                className="uppercase"
+              >
+                {toastMsg}
+              </BrutalAlert>
             )}
             {errorMsg && (
-              <div className="px-4 py-2.5 rounded-2xl bg-[#FF7A8A] brutal-border brutal-shadow-sm font-mono-meta text-xs font-bold flex items-center justify-between gap-2">
-                <span>! {errorMsg}</span>
-                <button
-                  type="button"
-                  onClick={() => void loadDashboard()}
-                  className="px-2.5 py-1 rounded-lg bg-[#FBF7F2] border-[1.8px] border-[#252936] text-[10px] uppercase cursor-pointer"
-                >
-                  RECONNECT
-                </button>
-              </div>
+              <BrutalAlert
+                variant="error"
+                onClose={() => setErrorMsg(null)}
+                action={
+                  <button
+                    type="button"
+                    onClick={() => void loadDashboard()}
+                    className="px-2.5 py-1 rounded-lg bg-[#FBF7F2] border-[1.8px] border-[#252936] text-[10px] uppercase cursor-pointer"
+                  >
+                    RECONNECT
+                  </button>
+                }
+              >
+                {errorMsg}
+              </BrutalAlert>
             )}
           </div>
         )}

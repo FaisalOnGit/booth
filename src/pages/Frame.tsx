@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { PageShell } from '../components/ui/PageShell';
+import { BrutalAlert } from '../components/ui/BrutalAlert';
 import { BrutalButton } from '../components/ui/BrutalButton';
 import { BrutalCard } from '../components/ui/BrutalCard';
 import { FramePreview } from '../components/booth/FramePreview';
@@ -182,9 +183,9 @@ export const Frame: React.FC = () => {
       {/* Frame Cards Grid */}
       <section className="relative z-10 flex-1 flex flex-col justify-center">
         {framesError && (
-          <div className="mb-2.5 px-3 py-1.5 rounded-xl bg-[#FF7A8A] brutal-border font-mono-meta text-[10px] font-semibold text-[#252936]">
+          <BrutalAlert variant="error" size="sm" className="mb-2.5">
             ERROR API: {framesError}
-          </div>
+          </BrutalAlert>
         )}
 
         {visibleFrames.length > 0 ? (

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Download, RotateCw, Share2 } from 'lucide-react';
 import { PageShell } from '../components/ui/PageShell';
+import { BrutalAlert } from '../components/ui/BrutalAlert';
 import { BrutalButton } from '../components/ui/BrutalButton';
 import {
   ArchSticker,
@@ -204,11 +205,13 @@ export const Result: React.FC = () => {
 
       <footer className="relative z-10 flex flex-col gap-2.5 pt-1">
         {feedbackToast ? (
-          <div className="mx-auto px-3.5 py-1 rounded-xl bg-[#35B7A5] brutal-border text-center">
-            <span className="font-mono-meta text-[11px] font-bold text-[#252936] uppercase">
-              ✓ {feedbackToast}
-            </span>
-          </div>
+          <BrutalAlert
+            variant="success"
+            size="sm"
+            className="mx-auto uppercase"
+          >
+            {feedbackToast}
+          </BrutalAlert>
         ) : (
           <p className="text-center font-mono-meta text-[10px] font-semibold tracking-wider text-[#252936]/75 uppercase">
             YOUR PHOTOS STAY ON YOUR DEVICE.
