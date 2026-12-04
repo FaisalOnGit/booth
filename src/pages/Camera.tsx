@@ -16,10 +16,12 @@ import { useCamera } from '../hooks/useCamera';
 import { useCountdown } from '../hooks/useCountdown';
 import { useBoothStore } from '../store/boothStore';
 import { captureVideoFrame, fileToCapturedPhoto } from '../utils/camera';
+import { trackPhotoSessionCompleted } from '../utils/analytics';
 
 export const Camera: React.FC = () => {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const completionTrackedRef = useRef(false);
   const [isFlashing, setIsFlashing] = useState(false);
 
   const {
@@ -49,9 +51,17 @@ export const Camera: React.FC = () => {
   // Automatically advance to /adjust once required photos are confirmed
   useEffect(() => {
     if (selectedFrame && photos.length >= selectedFrame.photoCount && !pendingPhoto) {
+      if (!completionTrackedRef.current) {
+        completionTrackedRef.current = true;
+        const galleryShots = photos.filter((p) => p.id.startsWith('gallery-')).length;
+        const cameraShots = photos.length - galleryShots;
+        trackPhotoSessionCompleted(selectedFrame, cameraShots, galleryShots);
+      }
       navigate('/adjust');
+    } else {
+      completionTrackedRef.current = false;
     }
-  }, [selectedFrame, photos.length, pendingPhoto, navigate]);
+  }, [selectedFrame, photos, pendingPhoto, navigate]);
 
   const { videoRef, isReady, isLoading, error, retryCamera } = useCamera(cameraFacingMode);
 

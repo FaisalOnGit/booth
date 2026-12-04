@@ -14,6 +14,53 @@
       rel="stylesheet"
     />
     <title>chzz! — Take Your Photo. Make It Special.</title>
+    <!-- CHZZ_GA_START -->
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-7FQT1J437F"></script>
+    <script>
+      (function () {
+        var id = 'G-7FQT1J437F';
+        var host = window.location.hostname;
+        var params = new URLSearchParams(window.location.search);
+        var debugParam = params.get('ga_debug');
+        var isDebug = false;
+        try {
+          if (debugParam === '1') {
+            window.sessionStorage.setItem('chzz_ga_debug', '1');
+            isDebug = true;
+          } else if (debugParam === '0') {
+            window.sessionStorage.removeItem('chzz_ga_debug');
+          } else {
+            isDebug = window.sessionStorage.getItem('chzz_ga_debug') === '1';
+          }
+        } catch (_) {
+          isDebug = debugParam === '1';
+        }
+        var isLocal =
+          host === 'localhost' ||
+          host === '127.0.0.1' ||
+          host === '::1' ||
+          host === '[::1]' ||
+          host.endsWith('.local') ||
+          /^192\.168\./.test(host) ||
+          /^10\./.test(host) ||
+          /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+        window.__CHZZ_GA_ID__ = id;
+        if (isLocal && !isDebug) {
+          window['ga-disable-' + id] = true;
+        }
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        window.gtag = gtag;
+        gtag('js', new Date());
+        var cfg = { send_page_view: false };
+        if (isDebug) cfg.debug_mode = true;
+        gtag('config', 'G-7FQT1J437F', cfg);
+      })();
+    </script>
+    <!-- CHZZ_GA_END -->
   </head>
   <body>
     <div id="root"></div>

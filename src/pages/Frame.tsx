@@ -13,6 +13,7 @@ import {
 } from '../components/ui/Sticker';
 import { PRESET_CATEGORIES } from '../data/frames';
 import { useBoothStore } from '../store/boothStore';
+import { trackFrameSelected } from '../utils/analytics';
 
 const ITEMS_PER_PAGE = 6;
 
@@ -267,7 +268,12 @@ export const Frame: React.FC = () => {
           size="md"
           glossy
           disabled={!selectedFrame}
-          onClick={() => navigate('/camera')}
+          onClick={() => {
+            if (selectedFrame) {
+              trackFrameSelected(selectedFrame);
+            }
+            navigate('/camera');
+          }}
           className="min-w-[155px]"
         >
           <span>NEXT</span>

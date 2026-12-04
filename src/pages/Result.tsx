@@ -20,6 +20,7 @@ import {
   getExportFilename,
   shareOrDownloadBlob,
 } from '../utils/download';
+import { trackPhotoDownloaded, trackPhotoShared } from '../utils/analytics';
 
 export const Result: React.FC = () => {
   const navigate = useNavigate();
@@ -77,17 +78,20 @@ export const Result: React.FC = () => {
   };
 
   const handleDownload = () => {
-    if (!resultBlob) return;
+    if (!resultBlob || !selectedFrame) return;
     downloadBlob(resultBlob, getExportFilename());
+    trackPhotoDownloaded(selectedFrame);
     showToast('PNG DOWNLOADED!');
   };
 
   const handleShare = async () => {
-    if (!resultBlob) return;
+    if (!resultBlob || !selectedFrame) return;
     const outcome = await shareOrDownloadBlob(resultBlob, getExportFilename());
     if (outcome === 'shared') {
+      trackPhotoShared(selectedFrame, 'shared');
       showToast('PHOTO SHARED!');
     } else if (outcome === 'downloaded') {
+      trackPhotoShared(selectedFrame, 'downloaded_fallback');
       showToast('SHARE UNSUPPORTED — SAVED PNG!');
     }
   };

@@ -15,6 +15,7 @@ import {
   SparkleStar,
 } from '../components/ui/Sticker';
 import { useBoothStore } from '../store/boothStore';
+import { trackBoothStarted } from '../utils/analytics';
 
 export const Home: React.FC = () => {
   const navigate = useNavigate();
@@ -117,7 +118,10 @@ export const Home: React.FC = () => {
             variant="yellow"
             size="lg"
             glossy
-            onClick={() => navigate('/frame')}
+            onClick={() => {
+              trackBoothStarted('cta_button');
+              navigate('/frame');
+            }}
             className="min-w-[260px] sm:min-w-[295px]"
           >
             <CameraLogoIcon className="w-9 h-9 -my-1.5 -ml-1 shrink-0" />
@@ -146,6 +150,7 @@ export const Home: React.FC = () => {
                     frame={frame}
                     selected={selectedFrame?.id === frame.id}
                     onSelect={(picked) => {
+                      trackBoothStarted('ready_frame', picked);
                       selectFrame(picked);
                       navigate('/frame');
                     }}

@@ -6,6 +6,25 @@ import { createFramesRouter } from './routes/frames.ts';
 import { createUploadsRouter } from './routes/uploads.ts';
 import { ValidationError } from './validation.ts';
 
+const DEFAULT_GA_MEASUREMENT_ID = 'G-7FQT1J437F';
+const GA_BLOCK_REGEX = /<!-- CHZZ_GA_START -->[\s\S]*?<!-- CHZZ_GA_END -->/;
+const GA_ID_REGEX = /^G-[A-Z0-9]{4,20}$/i;
+
+function applyRuntimeAnalyticsHtml(rawHtml: string, envValue: string | undefined): string {
+  if (envValue === undefined) return rawHtml;
+  const trimmed = envValue.trim();
+  if (!trimmed || /^(off|false|none|disabled|0)$/i.test(trimmed)) {
+    return rawHtml.replace(GA_BLOCK_REGEX, '');
+  }
+  if (!GA_ID_REGEX.test(trimmed)) {
+    console.warn(`[server] Ignoring invalid GA_MEASUREMENT_ID="${trimmed}".`);
+    return rawHtml;
+  }
+  return rawHtml.replace(GA_BLOCK_REGEX, (block) =>
+    block.replaceAll(DEFAULT_GA_MEASUREMENT_ID, trimmed.toUpperCase())
+  );
+}
+
 export interface ServerAppOptions {
   uploadsDir?: string;
 }
@@ -74,9 +93,22 @@ export function createServerApp(
     (process.env.NODE_ENV === 'production' && fs.existsSync(path.join(distDir, 'index.html')));
 
   if (shouldServeDist && fs.existsSync(distDir)) {
-    app.use(express.static(distDir));
+    const indexHtmlPath = path.join(distDir, 'index.html');
+    const renderedIndexHtml = fs.existsSync(indexHtmlPath)
+      ? applyRuntimeAnalyticsHtml(
+          fs.readFileSync(indexHtmlPath, 'utf8'),
+          process.env.GA_MEASUREMENT_ID
+        )
+      : null;
+
+    app.use(express.static(distDir, { index: false }));
     app.get('/{*splat}', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+      if (renderedIndexHtml !== null) {
+        res.setHeader('Cache-Control', 'no-cache');
+        res.type('html').send(renderedIndexHtml);
+        return;
+      }
+      res.sendFile(indexHtmlPath);
     });
   }
 

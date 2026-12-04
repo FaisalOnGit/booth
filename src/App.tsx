@@ -6,10 +6,12 @@ import { Camera } from './pages/Camera';
 import { Adjust } from './pages/Adjust';
 import { Result } from './pages/Result';
 import { ManageFrames } from './pages/ManageFrames';
+import { AnalyticsTracker } from './components/analytics/AnalyticsTracker';
 
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
+      <AnalyticsTracker />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/frame" element={<Frame />} />
