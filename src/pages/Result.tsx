@@ -13,6 +13,7 @@ import {
   SparkleStar,
 } from '../components/ui/Sticker';
 import { PhotoStrip } from '../components/booth/PhotoStrip';
+import { AdSlot } from '../components/ads/AdSlot';
 import { useBoothStore } from '../store/boothStore';
 import { composePhotoStrip } from '../utils/canvas';
 import {
@@ -294,6 +295,8 @@ export const Result: React.FC = () => {
             className="pointer-events-none absolute -right-2 -bottom-3"
           />
         </div>
+
+        <AdSlot placement="result" className="mt-2" />
 
         <CornerPixels className="w-16 h-10 -ml-2 -mb-3" />
       </footer>

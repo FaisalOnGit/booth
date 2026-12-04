@@ -4,6 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import { PageShell } from '../components/ui/PageShell';
 import { BrutalButton } from '../components/ui/BrutalButton';
 import { BrutalCard } from '../components/ui/BrutalCard';
+import { LegalLinks } from '../components/ui/LegalLinks';
+import { AdSlot } from '../components/ads/AdSlot';
 import { FramePreview } from '../components/booth/FramePreview';
 import {
   ArchSticker,
@@ -171,27 +173,34 @@ export const Home: React.FC = () => {
         </BrutalCard>
       </section>
 
-      {/* Footer Microcopy & Stickers */}
-      <footer className="relative flex items-end justify-between pt-2 pb-1 z-10">
-        <div className="flex items-start gap-2.5 flex-1 min-w-0 pr-2">
-          <PixelCursor className="shrink-0 mt-0.5" />
-          <div className="flex-1 min-w-0">
-            <p className="font-mono-meta text-[11px] sm:text-xs font-semibold leading-snug text-[#252936] uppercase">
-              NO LOGIN. NO ACCOUNT.
-            </p>
-            <div className="flex items-center gap-2">
-              <p className="font-mono-meta text-[11px] sm:text-xs font-semibold leading-snug text-[#252936] uppercase shrink-0">
-                JUST PHOTOS.
+      {/* Optional Display Ad Slot (renders only when AdSense slot is configured) */}
+      <AdSlot placement="home" className="relative z-10" />
+
+      {/* Footer Microcopy, Stickers & Policy Links */}
+      <footer className="relative flex flex-col gap-2 pt-2 pb-1 z-10">
+        <div className="flex items-end justify-between">
+          <div className="flex items-start gap-2.5 flex-1 min-w-0 pr-2">
+            <PixelCursor className="shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="font-mono-meta text-[11px] sm:text-xs font-semibold leading-snug text-[#252936] uppercase">
+                NO LOGIN. NO ACCOUNT.
               </p>
-              <div className="flex-1 h-[1.8px] bg-[#252936]" />
+              <div className="flex items-center gap-2">
+                <p className="font-mono-meta text-[11px] sm:text-xs font-semibold leading-snug text-[#252936] uppercase shrink-0">
+                  JUST PHOTOS.
+                </p>
+                <div className="flex-1 h-[1.8px] bg-[#252936]" />
+              </div>
             </div>
+          </div>
+
+          <div className="relative flex items-end shrink-0 -mr-1">
+            <SmileySticker size={56} className="relative z-10 -mr-3 mb-1" />
+            <CornerPixels className="w-12 h-8 opacity-95" />
           </div>
         </div>
 
-        <div className="relative flex items-end shrink-0 -mr-1">
-          <SmileySticker size={56} className="relative z-10 -mr-3 mb-1" />
-          <CornerPixels className="w-12 h-8 opacity-95" />
-        </div>
+        <LegalLinks className="pt-1 border-t border-[#252936]/15" />
       </footer>
     </PageShell>
   );

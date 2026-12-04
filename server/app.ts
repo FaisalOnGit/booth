@@ -7,8 +7,48 @@ import { createUploadsRouter } from './routes/uploads.ts';
 import { ValidationError } from './validation.ts';
 
 const DEFAULT_GA_MEASUREMENT_ID = 'G-7FQT1J437F';
+const DEFAULT_ADSENSE_CLIENT_ID = 'ca-pub-5061423750136813';
+const DEFAULT_ADSENSE_SLOT_RESULT = '9282552398';
 const GA_BLOCK_REGEX = /<!-- CHZZ_GA_START -->[\s\S]*?<!-- CHZZ_GA_END -->/;
 const GA_ID_REGEX = /^G-[A-Z0-9]{4,20}$/i;
+const ADSENSE_BLOCK_REGEX = /<!-- CHZZ_ADSENSE_START -->[\s\S]*?<!-- CHZZ_ADSENSE_END -->/;
+const ADSENSE_PUB_REGEX = /^(?:ca-)?(pub-\d{10,20})$/i;
+const ADSENSE_SLOT_REGEX = /^\d{6,20}$/;
+
+function normalizeAdSensePublisher(rawValue: string | undefined): {
+  clientId: string;
+  publisherId: string;
+} | null {
+  const effective = rawValue === undefined ? DEFAULT_ADSENSE_CLIENT_ID : rawValue;
+  const trimmed = effective.trim();
+  if (!trimmed || /^(off|false|none|disabled|0)$/i.test(trimmed)) return null;
+  const match = ADSENSE_PUB_REGEX.exec(trimmed);
+  if (!match) {
+    console.warn(`[server] Ignoring invalid ADSENSE_CLIENT_ID="${trimmed}".`);
+    return normalizeAdSensePublisher(undefined);
+  }
+  const publisherId = match[1].toLowerCase();
+  return {
+    clientId: `ca-${publisherId}`,
+    publisherId,
+  };
+}
+
+function normalizeAdSenseSlot(
+  rawValue: string | undefined,
+  envName: string,
+  defaultValue?: string
+): string | undefined {
+  const effective = rawValue === undefined ? defaultValue : rawValue;
+  if (!effective) return undefined;
+  const trimmed = effective.trim();
+  if (!trimmed || /^(off|false|none|disabled|0)$/i.test(trimmed)) return undefined;
+  if (!ADSENSE_SLOT_REGEX.test(trimmed)) {
+    console.warn(`[server] Ignoring invalid ${envName}="${trimmed}".`);
+    return undefined;
+  }
+  return trimmed;
+}
 
 function applyRuntimeAnalyticsHtml(rawHtml: string, envValue: string | undefined): string {
   if (envValue === undefined) return rawHtml;
@@ -23,6 +63,31 @@ function applyRuntimeAnalyticsHtml(rawHtml: string, envValue: string | undefined
   return rawHtml.replace(GA_BLOCK_REGEX, (block) =>
     block.replaceAll(DEFAULT_GA_MEASUREMENT_ID, trimmed.toUpperCase())
   );
+}
+
+function applyRuntimeAdSenseHtml(
+  rawHtml: string,
+  adsense: { clientId: string; publisherId: string } | null,
+  slots: { result?: string; home?: string }
+): string {
+  if (!adsense) {
+    return rawHtml.replace(ADSENSE_BLOCK_REGEX, '');
+  }
+
+  const runtimeConfig = JSON.stringify({
+    clientId: adsense.clientId,
+    slots,
+  });
+
+  const block = [
+    '<!-- CHZZ_ADSENSE_START -->',
+    `    <meta name="google-adsense-account" content="${adsense.clientId}" />`,
+    `    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense.clientId}" crossorigin="anonymous"></script>`,
+    `    <script>window.__CHZZ_ADSENSE__ = ${runtimeConfig};</script>`,
+    '    <!-- CHZZ_ADSENSE_END -->',
+  ].join('\n');
+
+  return rawHtml.replace(ADSENSE_BLOCK_REGEX, block);
 }
 
 export interface ServerAppOptions {
@@ -86,6 +151,25 @@ export function createServerApp(
     res.status(404).json({ error: 'API endpoint not found.' });
   });
 
+  const adsense = normalizeAdSensePublisher(process.env.ADSENSE_CLIENT_ID);
+  const adsenseSlots = {
+    result: normalizeAdSenseSlot(
+      process.env.ADSENSE_SLOT_RESULT,
+      'ADSENSE_SLOT_RESULT',
+      DEFAULT_ADSENSE_SLOT_RESULT
+    ),
+    home: normalizeAdSenseSlot(process.env.ADSENSE_SLOT_HOME, 'ADSENSE_SLOT_HOME'),
+  };
+
+  app.get('/ads.txt', (_req: Request, res: Response) => {
+    if (!adsense) {
+      res.status(404).type('text/plain').send('Not Found');
+      return;
+    }
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.type('text/plain').send(`google.com, ${adsense.publisherId}, DIRECT, f08c47fec0942fa0\n`);
+  });
+
   // Optionally serve built frontend assets in production mode
   const distDir = path.resolve(process.cwd(), 'dist');
   const shouldServeDist =
@@ -95,9 +179,13 @@ export function createServerApp(
   if (shouldServeDist && fs.existsSync(distDir)) {
     const indexHtmlPath = path.join(distDir, 'index.html');
     const renderedIndexHtml = fs.existsSync(indexHtmlPath)
-      ? applyRuntimeAnalyticsHtml(
-          fs.readFileSync(indexHtmlPath, 'utf8'),
-          process.env.GA_MEASUREMENT_ID
+      ? applyRuntimeAdSenseHtml(
+          applyRuntimeAnalyticsHtml(
+            fs.readFileSync(indexHtmlPath, 'utf8'),
+            process.env.GA_MEASUREMENT_ID
+          ),
+          adsense,
+          adsenseSlots
         )
       : null;
 

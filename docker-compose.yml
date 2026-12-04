@@ -14,6 +14,9 @@ services:
       HOST: 0.0.0.0
       DB_PATH: /app/data/brutal-booth.sqlite
       GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-G-7FQT1J437F}
+      ADSENSE_CLIENT_ID: ${ADSENSE_CLIENT_ID:-ca-pub-5061423750136813}
+      ADSENSE_SLOT_RESULT: ${ADSENSE_SLOT_RESULT:-9282552398}
+      ADSENSE_SLOT_HOME: ${ADSENSE_SLOT_HOME:-}
     volumes:
       - booth_data:/app/data
 
